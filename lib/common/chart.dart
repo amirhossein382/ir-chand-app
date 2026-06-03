@@ -9,7 +9,12 @@ class ChartDataPoint {
 }
 
 class Chart extends StatefulWidget {
-  const Chart({super.key, required this.chartHeight});
+  const Chart({
+    super.key,
+    required this.chartHeight,
+    required this.chartPonits,
+  });
+  final List<ChartDataPoint> chartPonits;
 
   final double chartHeight;
 
@@ -55,17 +60,7 @@ class _ChartState extends State<Chart> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final ThemeData themeData = Theme.of(context);
-    final List<ChartDataPoint> chartData = [
-      ChartDataPoint(value: 16),
-      ChartDataPoint(value: 6),
-      ChartDataPoint(value: 8.5),
-      ChartDataPoint(value: 18),
-      ChartDataPoint(value: 2),
-      ChartDataPoint(value: 3.8),
-      ChartDataPoint(value: 8),
-      ChartDataPoint(value: 9.35),
-      ChartDataPoint(value: 9),
-    ];
+
     return SizedBox(
       height: widget.chartHeight,
       width: double.infinity,
@@ -82,7 +77,7 @@ class _ChartState extends State<Chart> with TickerProviderStateMixin {
           painter: ChartPainter(
             themeData,
             widget.chartHeight,
-            chartData,
+            widget.chartPonits,
             animation: animation,
             touchedIndex: touchedIndex,
             touchedX: touchedX,

@@ -151,9 +151,22 @@ class AssetDetail extends StatelessWidget {
             ),
 
             const SizedBox(height: 48),
-            const Skeleton.replace(
-              replacement: ChartSkeleton(height: 165),
-              child: Chart(chartHeight: 165),
+            Skeleton.replace(
+              replacement: const ChartSkeleton(height: 165),
+              child: Chart(
+                chartHeight: 165,
+                chartPonits: [
+                  ChartDataPoint(value: 16),
+                  ChartDataPoint(value: 6),
+                  ChartDataPoint(value: 8.5),
+                  ChartDataPoint(value: 18),
+                  ChartDataPoint(value: 2),
+                  ChartDataPoint(value: 3.8),
+                  ChartDataPoint(value: 8),
+                  ChartDataPoint(value: 9.35),
+                  ChartDataPoint(value: 9),
+                ],
+              ),
             ),
             const SizedBox(height: 24),
             FractionallySizedBox(child: CustomSegments(themeData: themeData)),

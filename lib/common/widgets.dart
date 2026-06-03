@@ -109,9 +109,22 @@ class CurrencyCard extends StatelessWidget {
           ),
 
           if (withChart) ...[
-            const Padding(
-              padding: EdgeInsets.only(top: 24),
-              child: Chart(chartHeight: 85),
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: Chart(
+                chartHeight: 85,
+                chartPonits: [
+                  ChartDataPoint(value: 16),
+                  ChartDataPoint(value: 6),
+                  ChartDataPoint(value: 8.5),
+                  ChartDataPoint(value: 18),
+                  ChartDataPoint(value: 2),
+                  ChartDataPoint(value: 3.8),
+                  ChartDataPoint(value: 8),
+                  ChartDataPoint(value: 9.35),
+                  ChartDataPoint(value: 9),
+                ],
+              ),
             ),
           ],
         ],
