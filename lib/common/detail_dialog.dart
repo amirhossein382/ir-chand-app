@@ -169,7 +169,17 @@ class AssetDetail extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            FractionallySizedBox(child: CustomSegments(themeData: themeData)),
+            const DefaultTabController(
+              length: 4,
+              child: CustomTabBar(
+                tabs: [
+                  Tab(text: "1 DAY"),
+                  Tab(text: "1 WEEK"),
+                  Tab(text: "1 MONTH"),
+                  Tab(text: "1 YEAR"),
+                ],
+              ),
+            ),
           ],
         ),
       ),

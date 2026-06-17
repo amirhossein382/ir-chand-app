@@ -159,124 +159,28 @@ class ChartSkeleton extends StatelessWidget {
   }
 }
 
-class CustomSegments extends StatefulWidget {
-  const CustomSegments({super.key, required this.themeData});
-
-  final ThemeData themeData;
-
-  @override
-  State<CustomSegments> createState() => _CustomSegmentsState();
-}
-
-class _CustomSegmentsState extends State<CustomSegments> {
-  int selectedIndex = 0;
+class CustomTabBar extends StatelessWidget {
+  const CustomTabBar({super.key, required this.tabs});
+  final List<Widget> tabs;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const .symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 243, 243, 243),
-        borderRadius: .circular(24),
-      ),
-      child: Row(
-        mainAxisAlignment: .spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedIndex = 0;
-              });
-            },
-            child: CustomSegmentItem(
-              selectedIndex: selectedIndex,
-              widget: widget,
-              index: 0,
-              label: '1 Day',
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedIndex = 1;
-              });
-            },
-            child: CustomSegmentItem(
-              selectedIndex: selectedIndex,
-              widget: widget,
-              index: 1,
-              label: '1 Week',
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedIndex = 2;
-              });
-            },
-            child: CustomSegmentItem(
-              selectedIndex: selectedIndex,
-              widget: widget,
-              index: 2,
-              label: '1 Month',
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedIndex = 3;
-              });
-            },
-            child: CustomSegmentItem(
-              selectedIndex: selectedIndex,
-              widget: widget,
-              index: 3,
-              label: '1 Year',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    return TabBar(
+      splashBorderRadius: BorderRadius.circular(24),
+      overlayColor: WidgetStatePropertyAll(Colors.grey.shade300),
+      splashFactory: InkSplash.splashFactory,
+      labelPadding: EdgeInsets.zero,
+      indicatorPadding: EdgeInsets.zero,
+      dividerHeight: 0,
+      tabAlignment: TabAlignment.fill,
 
-class CustomSegmentItem extends StatefulWidget {
-  const CustomSegmentItem({
-    super.key,
-    required this.selectedIndex,
-    required this.widget,
-    required this.index,
-    required this.label,
-  });
-
-  final int index;
-  final int selectedIndex;
-  final String label;
-  final CustomSegments widget;
-
-  @override
-  State<CustomSegmentItem> createState() => _CustomSegmentItemState();
-}
-
-class _CustomSegmentItemState extends State<CustomSegmentItem> {
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
-      padding: widget.selectedIndex == widget.index
-          ? const .symmetric(vertical: 8, horizontal: 16)
-          : null,
-      decoration: BoxDecoration(
-        boxShadow: widget.selectedIndex == widget.index
-            ? const [BoxShadow(color: Colors.black26, blurRadius: 8)]
-            : null,
-        borderRadius: .circular(24),
-        color: widget.selectedIndex == widget.index ? Colors.white : null,
+      indicator: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(24),
       ),
-      child: Text(
-        widget.label,
-        style: widget.widget.themeData.textTheme.bodyMedium,
-      ),
+      labelColor: Colors.white,
+      indicatorSize: TabBarIndicatorSize.tab,
+      tabs: tabs,
     );
   }
 }

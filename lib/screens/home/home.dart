@@ -91,24 +91,10 @@ class HomeScreen extends StatelessWidget {
                 withChart: true,
               ),
               const SizedBox(height: 32),
-              DefaultTabController(
+              const DefaultTabController(
                 length: 4,
-                child: TabBar(
-                  splashBorderRadius: BorderRadius.circular(24),
-                  overlayColor: WidgetStatePropertyAll(Colors.grey.shade300),
-                  splashFactory: InkSplash.splashFactory,
-                  labelPadding: EdgeInsets.zero,
-                  indicatorPadding: EdgeInsets.zero,
-                  dividerHeight: 0,
-                  tabAlignment: TabAlignment.fill,
-
-                  indicator: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  labelColor: Colors.white,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  tabs: const [
+                child: CustomTabBar(
+                  tabs: [
                     Tab(text: "All"),
                     Tab(text: "Currencies"),
                     Tab(text: "Gold"),
