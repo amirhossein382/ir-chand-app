@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/common/detail_dialog.dart';
 import 'package:flutter_application/common/widgets.dart';
 import 'package:flutter_application/main.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter_application/screens/home/home_assets_grid_view.dart';
+import 'package:flutter_application/screens/home/home_header.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -15,20 +15,20 @@ class HomeScreen extends StatelessWidget {
     final topPadding = phonePadding.top;
     final bottomPadding = phonePadding.bottom;
     return Scaffold(
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40),
+      floatingActionButton: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 40),
         child: TextField(
           decoration: InputDecoration(
             hintText: "Search Your Currency",
             hintStyle: TextStyle(color: secondryTextColor),
             prefixIcon: Icon(Icons.search, color: secondryTextColor),
-            fillColor: const Color.fromARGB(255, 243, 243, 243),
+            fillColor: Color.fromARGB(255, 243, 243, 243),
             filled: true,
             focusedBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(24)),
+              borderRadius: BorderRadius.all(Radius.circular(24)),
               borderSide: BorderSide(width: 0, color: secondryTextColor),
             ),
-            enabledBorder: const OutlineInputBorder(
+            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(24)),
               borderSide: BorderSide(width: 0, color: secondryTextColor),
             ),
@@ -41,45 +41,7 @@ class HomeScreen extends StatelessWidget {
           ListView(
             padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "IrChand?",
-                        style: themeData.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Row(
-                        spacing: 8,
-                        children: [
-                          Text(
-                            "REAL TIME",
-                            style: themeData.textTheme.titleSmall?.copyWith(
-                              color: secondryTextColor,
-                            ),
-                          ),
-                          Text(
-                            DateFormat('HH:mm').format(currentTime),
-                            style: themeData.textTheme.titleMedium?.copyWith(
-                              color: secondryTextColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Text(
-                    DateFormat('yyyy-MM-dd').format(currentTime),
-                    style: themeData.textTheme.titleMedium?.copyWith(
-                      color: secondryTextColor,
-                    ),
-                  ),
-                ],
-              ),
+              HomeHeader(themeData: themeData, currentTime: currentTime),
               const SizedBox(height: 32),
               CurrencyCard(
                 themeData: themeData,
@@ -103,105 +65,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               // const SizedBox(height: 8),
-              GridView(
-                padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 1.135,
-                ),
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      PageRouteBuilder(
-                        opaque: false,
-                        barrierDismissible: true,
-                        maintainState: true,
-                        barrierColor: Colors.black54,
-                        transitionDuration: const Duration(milliseconds: 450),
-                        reverseTransitionDuration: const Duration(
-                          milliseconds: 450,
-                        ),
-                        pageBuilder: (context, an, an2) {
-                          return DetailDialog(
-                            themeData: themeData,
-                            assetSymbol: "USD",
-                            assetName: 'USD Dollar',
-                            assetFlag: '',
-                            assetPrice: '130,000',
-                            assetChangePercent: '0.5%',
-                          );
-                        },
-                        transitionsBuilder:
-                            (context, animation, secondaryAnimation, child) {
-                              return FadeTransition(
-                                opacity: CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.bounceInOut,
-                                ),
-                                child: child,
-                              );
-                            },
-                      ),
-                    ),
-                    child: Hero(
-                      tag: 'USD',
-                      child: CurrencyCard(
-                        themeData: themeData,
-                        assetSymbol: 'USD',
-                        assetName: 'USD Dollar',
-                        assetFlag: '',
-                        assetPrice: '130,000',
-                        assetChangePercent: '0.5%',
-                      ),
-                    ),
-                  ),
-                  CurrencyCard(
-                    themeData: themeData,
-                    assetSymbol: 'USD',
-                    assetName: 'USD Dollar',
-                    assetFlag: '',
-                    assetPrice: '130,000',
-                    assetChangePercent: '0.5%',
-                  ),
-                  CurrencyCard(
-                    themeData: themeData,
-                    assetSymbol: 'USD',
-                    assetName: 'USD Dollar',
-                    assetFlag: '',
-                    assetPrice: '130,000',
-                    assetChangePercent: '0.5%',
-                  ),
-                  CurrencyCard(
-                    themeData: themeData,
-                    assetSymbol: 'USD',
-                    assetName: 'USD Dollar',
-                    assetFlag: '',
-                    assetPrice: '130,000',
-                    assetChangePercent: '0.5%',
-                  ),
-                  CurrencyCard(
-                    themeData: themeData,
-                    assetSymbol: 'USD',
-                    assetName: 'USD Dollar',
-                    assetFlag: '',
-                    assetPrice: '130,000',
-                    assetChangePercent: '0.5%',
-                  ),
-                  CurrencyCard(
-                    themeData: themeData,
-                    assetSymbol: 'USD',
-                    assetName: 'USD Dollar',
-                    assetFlag: '',
-                    assetPrice: '130,000',
-                    assetChangePercent: '0.5%',
-                  ),
-                ],
-              ),
+              HomeAssetsGridView(themeData: themeData),
             ],
           ),
           Positioned(

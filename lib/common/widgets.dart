@@ -60,7 +60,7 @@ class CurrencyCard extends StatelessWidget {
     return CustomCard(
       child: Column(
         crossAxisAlignment: .start,
-        // mainAxisAlignment: .spaceBetween,
+        mainAxisAlignment: .spaceBetween,
         children: [
           Row(
             spacing: 8,
@@ -107,7 +107,7 @@ class CurrencyCard extends StatelessWidget {
               ),
             ],
           ),
-
+      
           if (withChart) ...[
             Padding(
               padding: const EdgeInsets.only(top: 24),
