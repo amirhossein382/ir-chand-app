@@ -15,20 +15,20 @@ class HomeScreen extends StatelessWidget {
     final topPadding = phonePadding.top;
     final bottomPadding = phonePadding.bottom;
     return Scaffold(
-      floatingActionButton: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 40),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40),
         child: TextField(
           decoration: InputDecoration(
             hintText: "Search Your Currency",
             hintStyle: TextStyle(color: secondryTextColor),
             prefixIcon: Icon(Icons.search, color: secondryTextColor),
-            fillColor: Color.fromARGB(255, 243, 243, 243),
+            fillColor: const Color.fromARGB(255, 243, 243, 243),
             filled: true,
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(24)),
+              borderRadius: const BorderRadius.all(Radius.circular(24)),
               borderSide: BorderSide(width: 0, color: secondryTextColor),
             ),
-            enabledBorder: OutlineInputBorder(
+            enabledBorder: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(24)),
               borderSide: BorderSide(width: 0, color: secondryTextColor),
             ),
