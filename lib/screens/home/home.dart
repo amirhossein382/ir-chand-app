@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application/common/widgets.dart';
-import 'package:flutter_application/main.dart';
 import 'package:flutter_application/screens/home/home_assets_grid_view.dart';
+import 'package:flutter_application/screens/home/home_float_action.dart';
 import 'package:flutter_application/screens/home/home_header.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -15,26 +15,7 @@ class HomeScreen extends StatelessWidget {
     final topPadding = phonePadding.top;
     final bottomPadding = phonePadding.bottom;
     return Scaffold(
-      floatingActionButton: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 40),
-        child: TextField(
-          decoration: InputDecoration(
-            hintText: "Search Your Currency",
-            hintStyle: TextStyle(color: secondryTextColor),
-            prefixIcon: Icon(Icons.search, color: secondryTextColor),
-            fillColor: Color.fromARGB(255, 243, 243, 243),
-            filled: true,
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(24)),
-              borderSide: BorderSide(width: 0, color: secondryTextColor),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(24)),
-              borderSide: BorderSide(width: 0, color: secondryTextColor),
-            ),
-          ),
-        ),
-      ),
+      floatingActionButton: const HomeFloatAction(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: Stack(
         children: [
@@ -80,9 +61,13 @@ class HomeScreen extends StatelessWidget {
                     begin: AlignmentGeometry.topCenter,
                     end: AlignmentGeometry.bottomCenter,
                     colors: [
-                      Colors.white,
-                      Colors.white.withValues(alpha: .9),
-                      Colors.white.withValues(alpha: 0),
+                      themeData.colorScheme.surface, // Colors.white,
+                      themeData.colorScheme.surface.withValues(
+                        alpha: .7,
+                      ), // Colors.white.withValues(alpha: .9),
+                      themeData.colorScheme.surface.withValues(
+                        alpha: .0,
+                      ), // Colors.white.withValues(alpha: 0),
                     ],
                   ),
                 ),
@@ -101,9 +86,13 @@ class HomeScreen extends StatelessWidget {
                     begin: AlignmentGeometry.bottomCenter,
                     end: AlignmentGeometry.topCenter,
                     colors: [
-                      Colors.white,
-                      Colors.white.withValues(alpha: .9),
-                      Colors.white.withValues(alpha: 0),
+                      themeData.colorScheme.surface, // Colors.white,
+                      themeData.colorScheme.surface.withValues(
+                        alpha: .7,
+                      ), // Colors.white.withValues(alpha: .9),
+                      themeData.colorScheme.surface.withValues(
+                        alpha: .0,
+                      ), // Colors.white.withValues(alpha: 0),
                     ],
                   ),
                 ),

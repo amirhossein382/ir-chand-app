@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/common/chart.dart';
+import 'package:flutter_application/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CustomCard extends StatelessWidget {
   const CustomCard({super.key, required this.child});
@@ -9,7 +11,6 @@ class CustomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card.filled(
-      color: Colors.white,
       elevation: 4.3,
       margin: .zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -107,7 +108,7 @@ class CurrencyCard extends StatelessWidget {
               ),
             ],
           ),
-      
+
           if (withChart) ...[
             Padding(
               padding: const EdgeInsets.only(top: 24),
@@ -152,7 +153,9 @@ class ChartSkeleton extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Colors.grey.shade200,
+        color: context.read<ThemeCubit>().state == ThemeMode.light
+            ? const Color(0xFFE5E5E5)
+            : const Color(0xFF2A2A2A),
         borderRadius: BorderRadius.circular(12),
       ),
     );
@@ -165,9 +168,12 @@ class CustomTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return TabBar(
       splashBorderRadius: BorderRadius.circular(24),
-      overlayColor: WidgetStatePropertyAll(Colors.grey.shade300),
+      overlayColor: WidgetStatePropertyAll(
+        colorScheme.onSurface.withValues(alpha: 0.08),
+      ),
       splashFactory: InkSplash.splashFactory,
       labelPadding: EdgeInsets.zero,
       indicatorPadding: EdgeInsets.zero,
@@ -175,12 +181,41 @@ class CustomTabBar extends StatelessWidget {
       tabAlignment: TabAlignment.fill,
 
       indicator: BoxDecoration(
-        color: Colors.black,
+        color: colorScheme.onSurface,
         borderRadius: BorderRadius.circular(24),
       ),
-      labelColor: Colors.white,
+      labelColor: colorScheme.surface,
       indicatorSize: TabBarIndicatorSize.tab,
       tabs: tabs,
+    );
+  }
+}
+
+class ElevatedTextField extends StatelessWidget {
+  const ElevatedTextField({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .25),
+            blurRadius: 2,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: "Search Your Currency",
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
     );
   }
 }

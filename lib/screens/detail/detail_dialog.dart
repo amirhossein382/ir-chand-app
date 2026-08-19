@@ -50,6 +50,12 @@ class DetailDialog extends StatelessWidget {
                     ? FittedBox(
                         child: Skeletonizer(
                           // enabled: true,
+                          // effect: ShimmerEffect(
+                          //   baseColor:
+                          //       themeData.colorScheme.surfaceContainerHighest,
+                          //   highlightColor:
+                          //       themeData.colorScheme.surfaceContainer,
+                          // ),
                           child: toHeroContext.widget,
                         ),
                       )

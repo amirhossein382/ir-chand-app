@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application/screens/home/home.dart';
+import 'package:flutter_application/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-const Color secondryTextColor = Colors.black45;
 
 void main() {
   runApp(const MyApp());
@@ -11,16 +11,106 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'IrChand',
-      theme: ThemeData(
-        colorScheme: const .light(),
-        textTheme: GoogleFonts.outfitTextTheme(),
+    return BlocProvider(
+      create: (context) => ThemeCubit(),
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'IrChand',
+            theme: _lightTheme(),
+            darkTheme: _darkTheme(),
+            themeMode: themeMode,
+            home: const HomeScreen(),
+          );
+        },
       ),
-      home: const HomeScreen(),
+    );
+  }
+
+  ThemeData _darkTheme() {
+    return ThemeData(
+      colorScheme: const .dark(),
+      textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ButtonStyle(
+          shape: const WidgetStatePropertyAll(CircleBorder()),
+          padding: const WidgetStatePropertyAll(EdgeInsets.all(18)),
+          backgroundColor: const WidgetStatePropertyAll(
+            Color.fromARGB(255, 35, 35, 35),
+          ),
+          foregroundColor: WidgetStatePropertyAll(
+            AppTheme.darkSecondryTextColor,
+          ),
+          // side: WidgetStatePropertyAll(
+          //   BorderSide(color: AppTheme.lightSecondryTextColor, width: 0),
+          // ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: TextStyle(color: AppTheme.darkSecondryTextColor),
+        prefixIconColor: AppTheme.darkSecondryTextColor,
+        fillColor: const Color.fromARGB(255, 35, 35, 35),
+        filled: true,
+        // focusedBorder: OutlineInputBorder(
+        //   borderRadius: const BorderRadius.all(Radius.circular(24)),
+        //   borderSide: BorderSide(
+        //     width: .5,
+        //     color: AppTheme.darkSecondryTextColor,
+        //   ),
+        // ),
+        // enabledBorder: OutlineInputBorder(
+        //   borderRadius: const BorderRadius.all(Radius.circular(24)),
+        //   borderSide: BorderSide(
+        //     width: .5,
+        //     color: AppTheme.darkSecondryTextColor,
+        //   ),
+        // ),
+      ),
+    );
+  }
+
+  ThemeData _lightTheme() {
+    return ThemeData(
+      colorScheme: const .light(),
+      textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ButtonStyle(
+          shape: const WidgetStatePropertyAll(CircleBorder()),
+          padding: const WidgetStatePropertyAll(EdgeInsets.all(18)),
+          backgroundColor: const WidgetStatePropertyAll(
+            Color.fromARGB(255, 243, 243, 243),
+          ),
+          foregroundColor: WidgetStatePropertyAll(
+            AppTheme.lightSecondryTextColor,
+          ),
+          // side: WidgetStatePropertyAll(
+          //   BorderSide(color: AppTheme.lightSecondryTextColor, width: 0),
+          // ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: TextStyle(color: AppTheme.lightSecondryTextColor),
+        prefixIconColor: AppTheme.lightSecondryTextColor,
+        fillColor: const Color.fromARGB(255, 243, 243, 243),
+        filled: true,
+        // focusedBorder: OutlineInputBorder(
+        //   borderRadius: const BorderRadius.all(Radius.circular(24)),
+        //   borderSide: BorderSide(
+        //     width: 0,
+        //     color: AppTheme.lightSecondryTextColor,
+        //   ),
+        // ),
+        // enabledBorder: OutlineInputBorder(
+        //   borderRadius: const BorderRadius.all(Radius.circular(24)),
+        //   borderSide: BorderSide(
+        //     width: 0,
+        //     color: AppTheme.lightSecondryTextColor,
+        //   ),
+        // ),
+      ),
     );
   }
 }

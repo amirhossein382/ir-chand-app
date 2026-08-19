@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/main.dart';
+import 'package:flutter_application/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -29,8 +30,8 @@ class HomeHeader extends StatelessWidget {
             ),
             Text(
               "REAL TIME",
-              style: themeData.textTheme.titleSmall?.copyWith(
-                color: secondryTextColor,
+              style: themeData.textTheme.titleSmall?.apply(
+                color: context.read<ThemeCubit>().secondryTextColor,
               ),
             ),
           ],
@@ -40,14 +41,14 @@ class HomeHeader extends StatelessWidget {
           children: [
             Text(
               DateFormat('yyyy-MM-dd').format(currentTime),
-              style: themeData.textTheme.titleMedium?.copyWith(
-                color: secondryTextColor,
+              style: themeData.textTheme.titleMedium?.apply(
+                color: context.read<ThemeCubit>().secondryTextColor,
               ),
             ),
             Text(
               DateFormat('HH:mm').format(currentTime),
-              style: themeData.textTheme.titleMedium?.copyWith(
-                color: secondryTextColor,
+              style: themeData.textTheme.titleMedium?.apply(
+                color: context.read<ThemeCubit>().secondryTextColor,
               ),
             ),
           ],
