@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/widgets.dart';
+import 'package:flutter_application/ui/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class DetailDialog extends StatelessWidget {
@@ -48,7 +50,9 @@ class DetailDialog extends StatelessWidget {
                 color: themeData.colorScheme.surface,
                 borderRadius: BorderRadius.circular(24),
                 child: FadeTransition(
-                  opacity: animation.drive(Tween<double>(begin: 0.785, end: 1.0)),
+                  opacity: animation.drive(
+                    Tween<double>(begin: 0.785, end: 1.0),
+                  ),
                   child: flightDirection == HeroFlightDirection.push
                       ? FittedBox(
                           child: Skeletonizer(
@@ -162,7 +166,10 @@ class AssetDetail extends StatelessWidget {
 
             const SizedBox(height: 48),
             Skeleton.replace(
-              replacement: const ChartSkeleton(height: 165),
+              replacement: ChartSkeleton(
+                height: 165,
+                themeMode: context.read<ThemeCubit>().state,
+              ),
               child: Chart(
                 chartHeight: 165,
                 chartPonits: [

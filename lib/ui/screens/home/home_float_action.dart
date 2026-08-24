@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/common/widgets.dart';
-import 'package:flutter_application/theme.dart';
+import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeFloatAction extends StatelessWidget {

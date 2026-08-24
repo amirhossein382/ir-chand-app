@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application/common/widgets.dart';
-import 'package:flutter_application/screens/home/home_assets_grid_view.dart';
-import 'package:flutter_application/screens/home/home_float_action.dart';
-import 'package:flutter_application/screens/home/home_header.dart';
+import 'package:flutter_application/ui/screens/home/home_assets_grid_view.dart';
+import 'package:flutter_application/ui/screens/home/home_float_action.dart';
+import 'package:flutter_application/ui/screens/home/home_header.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

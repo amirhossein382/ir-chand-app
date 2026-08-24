@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/common/chart.dart';
-import 'package:flutter_application/theme.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CustomCard extends StatelessWidget {
   const CustomCard({super.key, required this.child});
@@ -158,14 +156,19 @@ class CurveRectTween extends RectTween {
 
 class ChartSkeleton extends StatelessWidget {
   final double height;
-  const ChartSkeleton({super.key, required this.height});
+  final ThemeMode themeMode;
+  const ChartSkeleton({
+    super.key,
+    required this.height,
+    required this.themeMode,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: context.read<ThemeCubit>().state == ThemeMode.light
+        color: themeMode == ThemeMode.light
             ? const Color(0xFFE5E5E5)
             : const Color(0xFF2A2A2A),
         borderRadius: BorderRadius.circular(12),

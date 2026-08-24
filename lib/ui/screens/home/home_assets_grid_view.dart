@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application/screens/detail/detail_dialog.dart';
+import 'package:flutter_application/ui/screens/detail/detail_dialog.dart';
 import 'package:flutter_application/common/widgets.dart';
 
 const tags = ["USD", "ERU", "TTR", "RIAL", "USDT"];
