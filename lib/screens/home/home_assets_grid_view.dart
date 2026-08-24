@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application/screens/detail/detail_dialog.dart';
 import 'package:flutter_application/common/widgets.dart';
@@ -31,7 +33,7 @@ class HomeAssetsGridView extends StatelessWidget {
               opaque: false,
               barrierDismissible: true,
               maintainState: true,
-              barrierColor: Colors.black54,
+              barrierColor: Colors.black38,
               transitionDuration: const Duration(milliseconds: 450),
               reverseTransitionDuration: const Duration(milliseconds: 450),
               pageBuilder: (context, an, an2) {
@@ -46,11 +48,26 @@ class HomeAssetsGridView extends StatelessWidget {
               },
               transitionsBuilder:
                   (context, animation, secondaryAnimation, child) {
-                    return FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.bounceInOut,
-                      ),
+                    final curvedAnimation = CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                      reverseCurve: Curves.easeInCubic,
+                    );
+                    return AnimatedBuilder(
+                      animation: curvedAnimation,
+                      builder: (context, child) {
+                        final blur = Tween<double>(
+                          begin: 0,
+                          end: 6.5,
+                        ).evaluate(curvedAnimation);
+                        return BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                          child: FadeTransition(
+                            opacity: curvedAnimation,
+                            child: child,
+                          ),
+                        );
+                      },
                       child: child,
                     );
                   },
@@ -58,7 +75,7 @@ class HomeAssetsGridView extends StatelessWidget {
           ),
           child: Hero(
             tag: tags[index],
-            child:CurrencyCard(
+            child: CurrencyCard(
               themeData: themeData,
               assetSymbol: tags[index],
               assetName: 'USD Dollar',
