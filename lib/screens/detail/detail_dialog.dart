@@ -44,27 +44,31 @@ class DetailDialog extends StatelessWidget {
               BuildContext fromHeroContext,
               BuildContext toHeroContext,
             ) {
-              return FadeTransition(
-                opacity: animation.drive(Tween<double>(begin: 0.785, end: 1.0)),
-                child: flightDirection == HeroFlightDirection.push
-                    ? FittedBox(
-                        child: Skeletonizer(
-                          // enabled: true,
-                          // effect: ShimmerEffect(
-                          //   baseColor:
-                          //       themeData.colorScheme.surfaceContainerHighest,
-                          //   highlightColor:
-                          //       themeData.colorScheme.surfaceContainer,
-                          // ),
+              return Material(
+                color: themeData.colorScheme.surface,
+                borderRadius: BorderRadius.circular(24),
+                child: FadeTransition(
+                  opacity: animation.drive(Tween<double>(begin: 0.785, end: 1.0)),
+                  child: flightDirection == HeroFlightDirection.push
+                      ? FittedBox(
+                          child: Skeletonizer(
+                            // enabled: true,
+                            // effect: ShimmerEffect(
+                            //   baseColor:
+                            //       themeData.colorScheme.surfaceContainerHighest,
+                            //   highlightColor:
+                            //       themeData.colorScheme.surfaceContainer,
+                            // ),
+                            child: toHeroContext.widget,
+                          ),
+                        )
+                      : ScaleTransition(
+                          scale: animation.drive(
+                            Tween<double>(begin: .9, end: 1),
+                          ),
                           child: toHeroContext.widget,
                         ),
-                      )
-                    : ScaleTransition(
-                        scale: animation.drive(
-                          Tween<double>(begin: .9, end: 1),
-                        ),
-                        child: toHeroContext.widget,
-                      ),
+                ),
               );
             },
         child: Material(

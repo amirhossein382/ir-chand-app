@@ -23,7 +23,8 @@ class HomeAssetsGridView extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: tags.length,
       itemBuilder: (BuildContext context, int index) {
-        return GestureDetector(
+        return InkWell(
+          borderRadius: BorderRadius.circular(24),
           onTap: () => Navigator.push(
             context,
             PageRouteBuilder(
@@ -57,7 +58,7 @@ class HomeAssetsGridView extends StatelessWidget {
           ),
           child: Hero(
             tag: tags[index],
-            child: CurrencyCard(
+            child:CurrencyCard(
               themeData: themeData,
               assetSymbol: tags[index],
               assetName: 'USD Dollar',

@@ -20,6 +20,7 @@ class HomeScreen extends StatelessWidget {
       body: Stack(
         children: [
           ListView(
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
             children: [
               HomeHeader(themeData: themeData, currentTime: currentTime),

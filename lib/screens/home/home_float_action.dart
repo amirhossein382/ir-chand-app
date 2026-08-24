@@ -13,7 +13,6 @@ class HomeFloatAction extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 40),
       child: Row(
-        spacing: 8,
         children: [
           Expanded(child: ElevatedTextField()),
           MoreMenuButton(),
@@ -209,19 +208,50 @@ class _MoreMenuButtonState extends State<MoreMenuButton>
                   builder: (context, themeMode) {
                     return Row(
                       children: [
-                        Icon(
-                          themeMode == ThemeMode.dark
-                              ? CupertinoIcons.moon
-                              : CupertinoIcons.sun_max,
-                          size: 19,
-                          color: context.read<ThemeCubit>().secondryTextColor,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 650),
+                          switchInCurve: Curves.easeOutBack,
+                          switchOutCurve: Curves.easeIn,
+                          transitionBuilder: (child, animation) {
+                            return RotationTransition(
+                              turns: Tween<double>(
+                                begin: 0.75,
+                                end: 1,
+                              ).animate(animation),
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: animation,
+                                  child: child,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Icon(
+                            key: ValueKey(themeMode),
+                            themeMode == ThemeMode.dark
+                                ? CupertinoIcons.moon
+                                : CupertinoIcons.sun_max,
+                            size: 19,
+                            color: context.read<ThemeCubit>().secondryTextColor,
+                          ),
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          themeMode == ThemeMode.dark
-                              ? "Dark Mode"
-                              : "Light Mode",
-                          style: const TextStyle(fontSize: 14),
+                        AnimatedSwitcher(
+                          transitionBuilder: (child, animation) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            );
+                          },
+                          duration: const Duration(milliseconds: 650),
+                          child: Text(
+                            key: ValueKey(themeMode),
+                            themeMode == ThemeMode.dark
+                                ? "Dark Mode"
+                                : "Light Mode",
+                            style: const TextStyle(fontSize: 14),
+                          ),
                         ),
                       ],
                     );

@@ -58,7 +58,19 @@ class CurrencyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomCard(
+    return Ink(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: themeData.colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: themeData.shadowColor.withValues(alpha: .45),
+            blurRadius: 6,
+            offset: const Offset(0, 4.5),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: .start,
         mainAxisAlignment: .spaceBetween,
