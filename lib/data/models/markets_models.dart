@@ -1,3 +1,5 @@
+import 'package:flutter_application/data/models/market_detail_models.dart';
+
 class MarketModel {
   final String symbol;
   final String name;
@@ -61,5 +63,21 @@ class MarketsResponseModel {
       'next_cursor': nextCursor,
       'has_next': hasNext,
     };
+  }
+}
+
+class MarketDollarResponseModel {
+  final MarketModel marketModel;
+  final MarketDetailResponseModel chart;
+
+  MarketDollarResponseModel({required this.chart, required this.marketModel});
+
+  factory MarketDollarResponseModel.fromJson(Map<String, dynamic> json) {
+    return MarketDollarResponseModel(
+      chart: MarketDetailResponseModel.fromJson(
+        json['chart'] as Map<String, dynamic>,
+      ),
+      marketModel: MarketModel.fromJson(json),
+    );
   }
 }

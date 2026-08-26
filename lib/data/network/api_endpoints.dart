@@ -4,4 +4,8 @@ abstract final class ApiEndpoints {
   static String marketDetail(String symbol) {
     return '/markets/$symbol';
   }
+
+  static String marketDollar() {
+    return '/markets/dollar';
+  }
 }
