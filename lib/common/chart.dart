@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class ChartDataPoint {
   final double value;
 
-  ChartDataPoint({required this.value});
+  const ChartDataPoint({required this.value});
 }
 
 class Chart extends StatefulWidget {

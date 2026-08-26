@@ -75,7 +75,7 @@ class HomeAssetsGridView extends StatelessWidget {
           ),
           child: Hero(
             tag: tags[index],
-            child: CurrencyCard(
+            child: CurrencyCard.data(
               themeData: themeData,
               assetSymbol: tags[index],
               assetName: 'USD Dollar',

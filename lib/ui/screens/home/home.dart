@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/widgets.dart';
+import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
 import 'package:flutter_application/ui/screens/home/home_assets_grid_view.dart';
 import 'package:flutter_application/ui/screens/home/home_float_action.dart';
 import 'package:flutter_application/ui/screens/home/home_header.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -17,90 +20,119 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       floatingActionButton: const HomeFloatAction(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      body: Stack(
-        children: [
-          ListView(
-            physics: const ClampingScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
-            children: [
-              HomeHeader(themeData: themeData, currentTime: currentTime),
-              const SizedBox(height: 32),
-              CurrencyCard(
-                themeData: themeData,
-                assetSymbol: 'USD',
-                assetName: 'USD Dollar',
-                assetFlag: '',
-                assetPrice: '130,000',
-                assetChangePercent: '0.5%',
-                withChart: true,
-              ),
-              const SizedBox(height: 32),
-              const DefaultTabController(
-                length: 4,
-                child: CustomTabBar(
-                  tabs: [
-                    Tab(text: "All"),
-                    Tab(text: "Currencies"),
-                    Tab(text: "Gold"),
-                    Tab(text: "Crypto"),
-                  ],
+      body: BlocProvider(
+        create: (context) => HomeBloc()..add(const HomeStartedEvent()),
+        child: Stack(
+          children: [
+            ListView(
+              physics: const ClampingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
+              children: [
+                HomeHeader(themeData: themeData, currentTime: currentTime),
+                const SizedBox(height: 32),
+                BlocBuilder<HomeBloc, HomeState>(
+                  builder: (context, state) {
+                    if (state is HomeInitialState) {
+                      return CurrencyCard.loading(
+                        themeData: themeData,
+                        withChart: true,
+                      );
+                    }
+                    if (state is HomeSuccessState) {
+                      final dollar = state.dollar;
+                      final high = dollar.chart.high;
+                      final low = dollar.chart.low;
+                      final points = dollar.chart.points
+                          .map((point) => ChartDataPoint(value: point.price))
+                          .toList();
+                      return CurrencyCard.datawWithChart(
+                        themeData: themeData,
+                        assetSymbol: dollar.marketModel.symbol,
+                        assetName: dollar.marketModel.name,
+                        assetFlag: dollar.marketModel.iconPath,
+                        assetPrice: dollar.marketModel.price.toString(),
+                        assetChangePercent: dollar.marketModel.changePercent
+                            .toString(),
+                        high: high.toString(),
+                        low: low.toString(),
+                        points: points,
+                      );
+                    }
+                    if (state is HomeErrorState) {
+                      debugPrint(state.error);
+                      return Text(state.error);
+                    }
+                    return const Text("unknown");
+                  },
                 ),
-              ),
-              // const SizedBox(height: 8),
-              HomeAssetsGridView(themeData: themeData),
-            ],
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: topPadding + 20,
-            child: IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentGeometry.topCenter,
-                    end: AlignmentGeometry.bottomCenter,
-                    colors: [
-                      themeData.colorScheme.surface, // Colors.white,
-                      themeData.colorScheme.surface.withValues(
-                        alpha: .7,
-                      ), // Colors.white.withValues(alpha: .9),
-                      themeData.colorScheme.surface.withValues(
-                        alpha: .0,
-                      ), // Colors.white.withValues(alpha: 0),
+                const SizedBox(height: 32),
+                const DefaultTabController(
+                  length: 4,
+                  child: CustomTabBar(
+                    tabs: [
+                      Tab(text: "All"),
+                      Tab(text: "Currencies"),
+                      Tab(text: "Gold"),
+                      Tab(text: "Crypto"),
                     ],
+                  ),
+                ),
+                // const SizedBox(height: 8),
+                HomeAssetsGridView(themeData: themeData),
+              ],
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topPadding + 20,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentGeometry.topCenter,
+                      end: AlignmentGeometry.bottomCenter,
+                      colors: [
+                        themeData.colorScheme.surface, // Colors.white,
+                        themeData.colorScheme.surface.withValues(
+                          alpha: .7,
+                        ), // Colors.white.withValues(alpha: .9),
+                        themeData.colorScheme.surface.withValues(
+                          alpha: .0,
+                        ), // Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: bottomPadding + 20,
-            child: IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentGeometry.bottomCenter,
-                    end: AlignmentGeometry.topCenter,
-                    colors: [
-                      themeData.colorScheme.surface, // Colors.white,
-                      themeData.colorScheme.surface.withValues(
-                        alpha: .7,
-                      ), // Colors.white.withValues(alpha: .9),
-                      themeData.colorScheme.surface.withValues(
-                        alpha: .0,
-                      ), // Colors.white.withValues(alpha: 0),
-                    ],
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: bottomPadding + 20,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentGeometry.bottomCenter,
+                      end: AlignmentGeometry.topCenter,
+                      colors: [
+                        themeData.colorScheme.surface, // Colors.white,
+                        themeData.colorScheme.surface.withValues(
+                          alpha: .7,
+                        ), // Colors.white.withValues(alpha: .9),
+                        themeData.colorScheme.surface.withValues(
+                          alpha: .0,
+                        ), // Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

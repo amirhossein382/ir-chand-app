@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/common/chart.dart';
+import 'package:flutter_application/ui/theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class CustomCard extends StatelessWidget {
   const CustomCard({super.key, required this.child});
@@ -35,7 +38,21 @@ class CustomCircularAvatar extends StatelessWidget {
 }
 
 class CurrencyCard extends StatelessWidget {
-  const CurrencyCard({
+  const CurrencyCard.loading({
+    super.key,
+    required this.themeData,
+    this.withChart = false,
+    this.isLoading = true,
+  }) : assetSymbol = "USD",
+       assetName = "US DOLLAR",
+       assetFlag = "NULL",
+       assetPrice = "150000",
+       assetChangePercent = "3.5",
+       high = "H:132,000",
+       low = "H:129,000",
+       points = const [];
+
+  const CurrencyCard.data({
     super.key,
     required this.themeData,
     required this.assetSymbol,
@@ -43,8 +60,25 @@ class CurrencyCard extends StatelessWidget {
     required this.assetFlag,
     required this.assetPrice,
     required this.assetChangePercent,
-    this.withChart = false,
-  });
+  }) : isLoading = false,
+       withChart = false,
+       high = "H:132,000",
+       low = "H:129,000",
+       points = const [];
+
+  const CurrencyCard.datawWithChart({
+    super.key,
+    required this.themeData,
+    required this.assetSymbol,
+    required this.assetName,
+    required this.assetFlag,
+    required this.assetPrice,
+    required this.assetChangePercent,
+    required this.high,
+    required this.low,
+    required this.points,
+  }) : isLoading = false,
+       withChart = true;
 
   final ThemeData themeData;
   final bool withChart;
@@ -53,92 +87,101 @@ class CurrencyCard extends StatelessWidget {
   final String assetFlag;
   final String assetPrice;
   final String assetChangePercent;
+  final String high;
+  final String low;
+  final List<ChartDataPoint> points;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    return Ink(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: themeData.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: themeData.shadowColor.withValues(alpha: .45),
-            blurRadius: 6,
-            offset: const Offset(0, 4.5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisAlignment: .spaceBetween,
-        children: [
-          Row(
-            spacing: 8,
-            children: [
-              const CustomCircularAvatar(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    assetName,
-                    style: themeData.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+    return _buildData(context);
+  }
+
+  Widget _buildData(BuildContext context) {
+    return Skeletonizer(
+      enabled: isLoading,
+      enableSwitchAnimation: true,
+      child: Ink(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: themeData.colorScheme.surface,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: themeData.shadowColor.withValues(alpha: .45),
+              blurRadius: 6,
+              offset: const Offset(0, 4.5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          mainAxisAlignment: .spaceBetween,
+          children: [
+            Row(
+              spacing: 8,
+              children: [
+                const Skeleton.leaf(child: CustomCircularAvatar()),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      assetName,
+                      style: themeData.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  Text(assetSymbol),
+                    Text(assetSymbol),
+                  ],
+                ),
+                if (withChart) ...[
+                  const Spacer(),
+                  Column(children: [Text("H:$high"), Text("L:$low")]),
                 ],
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  const Icon(
-                    CupertinoIcons.arrow_up,
-                    color: Colors.green,
-                    size: 16,
-                  ),
-                  Text(
-                    assetChangePercent,
-                    style: themeData.textTheme.titleMedium?.apply(
+              ],
+            ),
+            Column(
+              crossAxisAlignment: .start,
+              children: [
+                const SizedBox(height: 32),
+                Row(
+                  children: [
+                    const Icon(
+                      CupertinoIcons.arrow_up,
                       color: Colors.green,
+                      size: 16,
                     ),
+                    Text(
+                      assetChangePercent,
+                      style: themeData.textTheme.titleMedium?.apply(
+                        color: Colors.green,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  assetPrice,
+                  style: themeData.textTheme.displaySmall?.apply(
+                    fontSizeFactor: .82,
                   ),
-                ],
-              ),
-              Text(
-                assetPrice,
-                style: themeData.textTheme.displaySmall?.apply(
-                  fontSizeFactor: .82,
+                ),
+              ],
+            ),
+
+            if (withChart) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Skeleton.replace(
+                  replacement: ChartSkeleton(
+                    height: 85,
+                    themeMode: context.read<ThemeCubit>().state,
+                  ),
+                  child: Chart(chartHeight: 85, chartPonits: points),
                 ),
               ),
             ],
-          ),
-
-          if (withChart) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: Chart(
-                chartHeight: 85,
-                chartPonits: [
-                  ChartDataPoint(value: 16),
-                  ChartDataPoint(value: 6),
-                  ChartDataPoint(value: 8.5),
-                  ChartDataPoint(value: 18),
-                  ChartDataPoint(value: 2),
-                  ChartDataPoint(value: 3.8),
-                  ChartDataPoint(value: 8),
-                  ChartDataPoint(value: 9.35),
-                  ChartDataPoint(value: 9),
-                ],
-              ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }

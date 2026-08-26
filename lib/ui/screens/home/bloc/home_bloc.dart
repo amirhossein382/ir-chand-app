@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_application/data/models/markets_models.dart';
 import 'package:flutter_application/data/repositories/market_list_repository.dart';
@@ -19,6 +21,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 cursor: event.cursor,
                 limit: event.limit,
               );
+
+          sleep(const Duration(seconds: 3));
           emit(
             HomeSuccessState(
               markets: marketsResponseModel,
