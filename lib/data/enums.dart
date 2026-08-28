@@ -14,3 +14,21 @@ enum MarketPeriod {
     );
   }
 }
+
+enum MarketCategory {
+  all('ALL'),
+  currencies('CURRENCY'),
+  crypto('CRYPTO'),
+  gold('GOLD');
+
+  final String value;
+
+  const MarketCategory(this.value);
+
+  static MarketCategory fromValue(String value) {
+    return MarketCategory.values.firstWhere(
+      (category) => category.value == value,
+      orElse: () => throw ArgumentError('Invalid market category: $value'),
+    );
+  }
+}

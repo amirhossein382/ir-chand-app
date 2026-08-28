@@ -187,7 +187,7 @@ class AssetDetail extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const DefaultTabController(
+            DefaultTabController(
               length: 4,
               child: CustomTabBar(
                 tabs: [
@@ -196,6 +196,7 @@ class AssetDetail extends StatelessWidget {
                   Tab(text: "1 MONTH"),
                   Tab(text: "1 YEAR"),
                 ],
+                onTap: (int index) {},
               ),
             ),
           ],

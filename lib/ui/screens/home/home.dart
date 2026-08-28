@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/widgets.dart';
 import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
+import 'package:flutter_application/ui/screens/home/bloc/markets_bloc.dart';
 import 'package:flutter_application/ui/screens/home/home_assets_grid_view.dart';
 import 'package:flutter_application/ui/screens/home/home_float_action.dart';
 import 'package:flutter_application/ui/screens/home/home_header.dart';
@@ -20,8 +21,15 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       floatingActionButton: const HomeFloatAction(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      body: BlocProvider(
-        create: (context) => HomeBloc()..add(const HomeStartedEvent()),
+      body: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => HomeBloc()..add(const HomeStartedEvent()),
+          ),
+          BlocProvider(
+            create: (context) => MarketsBloc()..add(const MarketInitialEvent()),
+          ),
+        ],
         child: Stack(
           children: [
             ListView(
@@ -31,6 +39,18 @@ class HomeScreen extends StatelessWidget {
                 HomeHeader(themeData: themeData, currentTime: currentTime),
                 const SizedBox(height: 32),
                 BlocBuilder<HomeBloc, HomeState>(
+                  buildWhen: (previous, current) {
+                    // if (current is HomeInitialState ||
+                    //     current is HomeErrorState ||
+                    //     current is HomeSuccessState) {
+                    //   return true;
+                    // }
+                    // return false;
+                    if (previous is HomeInitialState) {
+                      return true;
+                    }
+                    return false;
+                  },
                   builder: (context, state) {
                     if (state is HomeInitialState) {
                       return CurrencyCard.loading(
@@ -62,22 +82,11 @@ class HomeScreen extends StatelessWidget {
                       debugPrint(state.error);
                       return Text(state.error);
                     }
+                    debugPrint(state.toString());
                     return const Text("unknown");
                   },
                 ),
                 const SizedBox(height: 32),
-                const DefaultTabController(
-                  length: 4,
-                  child: CustomTabBar(
-                    tabs: [
-                      Tab(text: "All"),
-                      Tab(text: "Currencies"),
-                      Tab(text: "Gold"),
-                      Tab(text: "Crypto"),
-                    ],
-                  ),
-                ),
-                // const SizedBox(height: 8),
                 HomeAssetsGridView(themeData: themeData),
               ],
             ),

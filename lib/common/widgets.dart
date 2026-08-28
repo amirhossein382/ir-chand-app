@@ -252,8 +252,9 @@ class ChartSkeleton extends StatelessWidget {
 }
 
 class CustomTabBar extends StatelessWidget {
-  const CustomTabBar({super.key, required this.tabs});
+  const CustomTabBar({super.key, required this.tabs, required this.onTap});
   final List<Widget> tabs;
+  final Function(int index) onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +269,6 @@ class CustomTabBar extends StatelessWidget {
       indicatorPadding: EdgeInsets.zero,
       dividerHeight: 0,
       tabAlignment: TabAlignment.fill,
-
       indicator: BoxDecoration(
         color: colorScheme.onSurface,
         borderRadius: BorderRadius.circular(24),
@@ -276,6 +276,7 @@ class CustomTabBar extends StatelessWidget {
       labelColor: colorScheme.surface,
       indicatorSize: TabBarIndicatorSize.tab,
       tabs: tabs,
+      onTap: onTap,
     );
   }
 }

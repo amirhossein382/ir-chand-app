@@ -39,7 +39,7 @@ class MarketModel {
 
 class MarketsResponseModel {
   final List<MarketModel> items;
-  final int nextCursor;
+  final int? nextCursor;
   final bool hasNext;
 
   const MarketsResponseModel({
@@ -53,7 +53,7 @@ class MarketsResponseModel {
       items: (json['items'] as List<dynamic>)
           .map((item) => MarketModel.fromJson(item as Map<String, dynamic>))
           .toList(),
-      nextCursor: json['next_cursor'] as int,
+      nextCursor: json['next_cursor'] as int?,
       hasNext: json['has_next'] as bool,
     );
   }
