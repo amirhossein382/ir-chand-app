@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class CustomCard extends StatelessWidget {
@@ -119,25 +120,45 @@ class CurrencyCard extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Row(
+              crossAxisAlignment: .start,
               spacing: 8,
               children: [
                 const Skeleton.leaf(child: CustomCircularAvatar()),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      assetName,
-                      style: themeData.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        assetName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: themeData.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    Text(assetSymbol),
-                  ],
+                      Text(
+                        assetSymbol,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
-                if (withChart) ...[
-                  const Spacer(),
-                  Column(children: [Text("H:$high"), Text("L:$low")]),
-                ],
+                if (withChart)
+                  Column(
+                    children: [
+                      Text(
+                        "H:$high",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        "L:$low",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
               ],
             ),
             Column(
@@ -146,28 +167,34 @@ class CurrencyCard extends StatelessWidget {
                 const SizedBox(height: 32),
                 Row(
                   children: [
-                    const Icon(
-                      CupertinoIcons.arrow_up,
-                      color: Colors.green,
+                    Icon(
+                      double.parse(assetChangePercent) < 0
+                          ? CupertinoIcons.arrow_down
+                          : CupertinoIcons.arrow_up,
+                      color: double.parse(assetChangePercent) < 0
+                          ? Colors.red
+                          : Colors.green,
                       size: 16,
                     ),
                     Text(
                       assetChangePercent,
                       style: themeData.textTheme.titleMedium?.apply(
-                        color: Colors.green,
+                        color: double.parse(assetChangePercent) < 0
+                            ? Colors.red
+                            : Colors.green,
                       ),
                     ),
                   ],
                 ),
                 Text(
-                  assetPrice,
+                  NumberFormat('#,###').format(int.parse(assetPrice)),
+                  overflow: TextOverflow.ellipsis,
                   style: themeData.textTheme.displaySmall?.apply(
                     fontSizeFactor: .82,
                   ),
                 ),
               ],
             ),
-
             if (withChart) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 24),
@@ -176,7 +203,11 @@ class CurrencyCard extends StatelessWidget {
                     height: 85,
                     themeMode: context.read<ThemeCubit>().state,
                   ),
-                  child: Chart(chartHeight: 85, chartPonits: points),
+                  child: Chart(
+                    chartHeight: 85,
+                    chartPonits: points,
+                    isNegative: double.parse(assetChangePercent) < 0,
+                  ),
                 ),
               ),
             ],

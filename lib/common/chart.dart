@@ -1,9 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 class ChartDataPoint {
-  final double value;
+  final int value;
 
   const ChartDataPoint({required this.value});
 }
@@ -13,7 +14,9 @@ class Chart extends StatefulWidget {
     super.key,
     required this.chartHeight,
     required this.chartPonits,
+    required this.isNegative,
   });
+  final bool isNegative;
   final List<ChartDataPoint> chartPonits;
 
   final double chartHeight;
@@ -82,6 +85,7 @@ class _ChartState extends State<Chart> with TickerProviderStateMixin {
             touchedIndex: touchedIndex,
             touchedX: touchedX,
             pulseAnimation: pulseAnimationController,
+            isNegative: widget.isNegative,
           ),
         ),
       ),
@@ -126,6 +130,7 @@ class ChartPainter extends CustomPainter {
   final Animation pulseAnimation;
   final int? touchedIndex;
   final double? touchedX;
+  final bool isNegative;
 
   ChartPainter(
     this.themeData,
@@ -135,6 +140,7 @@ class ChartPainter extends CustomPainter {
     this.touchedIndex,
     this.touchedX,
     required this.pulseAnimation,
+    required this.isNegative,
   }) : super(repaint: Listenable.merge([animation, pulseAnimation]));
 
   @override
@@ -156,7 +162,7 @@ class ChartPainter extends CustomPainter {
       ..close();
 
     final paint = Paint()
-      ..color = Colors.green
+      ..color = isNegative ? Colors.red : Colors.green
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
 
@@ -168,7 +174,9 @@ class ChartPainter extends CustomPainter {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Colors.green.withValues(alpha: .752),
+        isNegative
+            ? Colors.red.withValues(alpha: .752)
+            : Colors.green.withValues(alpha: .752),
         themeData.colorScheme.surface.withValues(alpha: .1),
       ],
     ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -203,9 +211,9 @@ class ChartPainter extends CustomPainter {
 
       final int rightIndex = exactIndex.ceil().clamp(0, chartData.length - 1);
 
-      final double leftValue = chartData[leftIndex].value;
+      final double leftValue = chartData[leftIndex].value.toDouble();
 
-      final double rightValue = chartData[rightIndex].value;
+      final double rightValue = chartData[rightIndex].value.toDouble();
 
       final double t = exactIndex - leftIndex;
 
@@ -220,12 +228,14 @@ class ChartPainter extends CustomPainter {
         canvas,
         Offset(x, y),
         pulseAnimation.value,
-        color: Colors.green,
+        color: isNegative ? Colors.red : Colors.green,
       );
 
       final textPainter = TextPainter(
         text: TextSpan(
-          text: chartData[touchedIndex!].value.toString(),
+          text: NumberFormat(
+            '#,###',
+          ).format(chartData[touchedIndex!].value.toInt()),
           style: themeData.textTheme.labelMedium?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -325,7 +335,7 @@ class ChartPainter extends CustomPainter {
     final path = Path();
 
     // نقطه اول
-    final firstY = _getY(chartData.first.value, minValue, maxValue);
+    final firstY = _getY(chartData.first.value.toDouble(), minValue, maxValue);
 
     path.moveTo(0, firstY);
 
@@ -336,11 +346,15 @@ class ChartPainter extends CustomPainter {
     for (var i = 1; i < chartData.length; i++) {
       final x = i * segmentWidth;
 
-      final y = _getY(chartData[i].value, minValue, maxValue);
+      final y = _getY(chartData[i].value.toDouble(), minValue, maxValue);
 
       final prevX = (i - 1) * segmentWidth;
 
-      final prevY = _getY(chartData[i - 1].value, minValue, maxValue);
+      final prevY = _getY(
+        chartData[i - 1].value.toDouble(),
+        minValue,
+        maxValue,
+      );
 
       final controlX1 = (prevX + x) / 2;
 

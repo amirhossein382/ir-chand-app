@@ -1,8 +1,8 @@
 class MarketPointModel {
   final int time;
-  final double price;
-  final double? high;
-  final double? low;
+  final int price;
+  final int? high;
+  final int? low;
 
   const MarketPointModel({
     required this.time,
@@ -14,9 +14,9 @@ class MarketPointModel {
   factory MarketPointModel.fromJson(Map<String, dynamic> json) {
     return MarketPointModel(
       time: json['time'] as int,
-      price: (json['price'] as num).toDouble(),
-      high: (json['high'] as num?)?.toDouble(),
-      low: (json['low'] as num?)?.toDouble(),
+      price: (json['price'] as num).toInt(),
+      high: (json['high'] as num?)?.toInt(),
+      low: (json['low'] as num?)?.toInt(),
     );
   }
 
@@ -26,16 +26,16 @@ class MarketPointModel {
 }
 
 class MarketDetailResponseModel {
-  final double? high;
-  final double? low;
+  final int? high;
+  final int? low;
   final List<MarketPointModel> points;
 
   const MarketDetailResponseModel({this.high, this.low, required this.points});
 
   factory MarketDetailResponseModel.fromJson(Map<String, dynamic> json) {
     return MarketDetailResponseModel(
-      high: (json['high'] as num?)?.toDouble(),
-      low: (json['low'] as num?)?.toDouble(),
+      high: (json['high'] as num?)?.toInt(),
+      low: (json['low'] as num?)?.toInt(),
       points: (json['points'] as List<dynamic>)
           .map(
             (point) => MarketPointModel.fromJson(point as Map<String, dynamic>),

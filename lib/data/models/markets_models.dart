@@ -4,7 +4,7 @@ class MarketModel {
   final String symbol;
   final String name;
   final String iconPath;
-  final double price;
+  final int price;
   final double changePercent;
 
   const MarketModel({
@@ -20,10 +20,11 @@ class MarketModel {
       symbol: json['symbol'] as String,
       name: json['name'] as String,
       iconPath: json['icon_path'] as String,
-      price: (json['price'] as num).toDouble(),
+      price: (json['price'] as num).toInt(),
       changePercent: (json['change_percent'] as num).toDouble(),
     );
   }
+  
 
   Map<String, dynamic> toJson() {
     return {

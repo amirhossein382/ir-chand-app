@@ -22,7 +22,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                 limit: event.limit,
               );
 
-          sleep(const Duration(seconds: 3));
+          sleep(const Duration(seconds: 5));
           emit(
             HomeSuccessState(
               markets: marketsResponseModel,
