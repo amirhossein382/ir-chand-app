@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/widgets.dart';
@@ -18,6 +20,7 @@ class HomeScreen extends StatelessWidget {
     final phonePadding = MediaQuery.paddingOf(context);
     final topPadding = phonePadding.top;
     final bottomPadding = phonePadding.bottom;
+
     return Scaffold(
       floatingActionButton: const HomeFloatAction(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -32,63 +35,59 @@ class HomeScreen extends StatelessWidget {
         ],
         child: Stack(
           children: [
-            ListView(
-              physics: const ClampingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
-              children: [
-                HomeHeader(themeData: themeData, currentTime: currentTime),
-                const SizedBox(height: 32),
-                BlocBuilder<HomeBloc, HomeState>(
-                  buildWhen: (previous, current) {
-                    // if (current is HomeInitialState ||
-                    //     current is HomeErrorState ||
-                    //     current is HomeSuccessState) {
-                    //   return true;
-                    // }
-                    // return false;
-                    if (previous is HomeInitialState) {
-                      return true;
-                    }
-                    return false;
-                  },
-                  builder: (context, state) {
-                    if (state is HomeInitialState) {
-                      return CurrencyCard.loading(
-                        themeData: themeData,
-                        withChart: true,
-                      );
-                    }
-                    if (state is HomeSuccessState) {
-                      final dollar = state.dollar;
-                      final high = dollar.chart.high;
-                      final low = dollar.chart.low;
-                      final points = dollar.chart.points
-                          .map((point) => ChartDataPoint(value: point.price))
-                          .toList();
-                      return CurrencyCard.datawWithChart(
-                        themeData: themeData,
-                        assetSymbol: dollar.marketModel.symbol,
-                        assetName: dollar.marketModel.name,
-                        assetFlag: dollar.marketModel.iconPath,
-                        assetPrice: dollar.marketModel.price.toString(),
-                        assetChangePercent: dollar.marketModel.changePercent
-                            .toString(),
-                        high: high.toString(),
-                        low: low.toString(),
-                        points: points,
-                      );
-                    }
-                    if (state is HomeErrorState) {
-                      debugPrint(state.error);
-                      return Text(state.error);
-                    }
-                    debugPrint(state.toString());
-                    return const Text("unknown");
-                  },
-                ),
-                const SizedBox(height: 32),
-                HomeAssetsGridView(themeData: themeData),
-              ],
+            FetchMoreIndicator(
+              onAction: () async {
+                final completer = Completer<void>();
+                await Future.delayed(const Duration(seconds: 3));
+                return completer.future;
+              },
+              themeData: themeData,
+              child: ListView(
+                physics: const ClampingScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
+                children: [
+                  HomeHeader(themeData: themeData, currentTime: currentTime),
+                  const SizedBox(height: 32),
+                  BlocBuilder<HomeBloc, HomeState>(
+                    builder: (context, state) {
+                      if (state is HomeInitialState) {
+                        return CurrencyCard.loading(
+                          themeData: themeData,
+                          withChart: true,
+                        );
+                      }
+                      if (state is HomeSuccessState) {
+                        final dollar = state.dollar;
+                        final high = dollar.chart.high;
+                        final low = dollar.chart.low;
+                        final points = dollar.chart.points
+                            .map((point) => ChartDataPoint(value: point.price))
+                            .toList();
+                        return CurrencyCard.datawWithChart(
+                          themeData: themeData,
+                          assetSymbol: dollar.marketModel.symbol,
+                          assetName: dollar.marketModel.name,
+                          assetFlag: dollar.marketModel.iconPath,
+                          assetPrice: dollar.marketModel.price.toString(),
+                          assetChangePercent: dollar.marketModel.changePercent
+                              .toString(),
+                          high: high.toString(),
+                          low: low.toString(),
+                          points: points,
+                        );
+                      }
+                      if (state is HomeErrorState) {
+                        debugPrint(state.error);
+                        return Text(state.error);
+                      }
+                      debugPrint(state.toString());
+                      return const Text("unknown");
+                    },
+                  ),
+                  const SizedBox(height: 32),
+                  HomeAssetsGridView(themeData: themeData),
+                ],
+              ),
             ),
             Positioned(
               top: 0,

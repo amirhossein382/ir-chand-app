@@ -1,3 +1,4 @@
+import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/common/chart.dart';
@@ -306,6 +307,97 @@ class ElevatedTextField extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class FetchMoreIndicator extends StatelessWidget {
+  final Widget child;
+  final Future<void> Function() onAction;
+  final ThemeData themeData;
+
+  const FetchMoreIndicator({
+    super.key,
+    required this.child,
+    required this.onAction,
+    required this.themeData,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const height = 150;
+    return CustomRefreshIndicator(
+      onRefresh: onAction,
+      trigger: IndicatorTrigger.trailingEdge,
+      trailingScrollIndicatorVisible: false,
+      leadingScrollIndicatorVisible: true,
+      durations: const RefreshIndicatorDurations(
+        completeDuration: Duration(seconds: 1),
+      ),
+      child: child,
+      builder:
+          (BuildContext context, Widget child, IndicatorController controller) {
+            return AnimatedBuilder(
+              animation: controller,
+              builder: (context, _) {
+                final dy =
+                    controller.value.clamp(0.0, 1.25) *
+                    -(height - (height * 0.25));
+                return Stack(
+                  children: [
+                    child,
+                    PositionedIndicatorContainer(
+                      controller: controller,
+                      displacement: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 16,
+                        ),
+                        transform: Matrix4.translationValues(0.0, dy, 0.0),
+                        decoration: BoxDecoration(
+                          color: themeData.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: switch (controller.state) {
+                          IndicatorState.idle => null,
+                          IndicatorState.dragging ||
+                          IndicatorState.canceling => const Column(
+                            children: [
+                              Icon(Icons.keyboard_arrow_up),
+                              Text("Pull to fetch more"),
+                            ],
+                          ),
+                          IndicatorState.armed ||
+                          IndicatorState.settling => const Column(
+                            children: [
+                              Icon(Icons.check),
+                              Text("Release to fetch more"),
+                            ],
+                          ),
+                          IndicatorState.loading => Column(
+                            children: [
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 8.0),
+                                width: 16,
+                                height: 16,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              const Text("Fetching..."),
+                            ],
+                          ),
+                          IndicatorState.complete ||
+                          IndicatorState.finalizing => const Text("Fetched 🚀"),
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
     );
   }
 }

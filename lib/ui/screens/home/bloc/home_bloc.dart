@@ -15,7 +15,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         try {
           final MarketDollarResponseModel marketDollarResponseModel =
               await marketListRepository.getMarketDollar();
-          sleep(const Duration(seconds: 5));
+          await Future.delayed(const Duration(seconds: 5));
           emit(HomeSuccessState(dollar: marketDollarResponseModel));
         } catch (e) {
           emit(HomeErrorState(error: e.toString()));
