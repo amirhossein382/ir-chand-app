@@ -44,3 +44,24 @@ final class MarketsCategoryChangedSuccessState extends MarketsState {
   @override
   List<Object> get props => [data];
 }
+
+
+
+
+final class MarketsLoadMoreErrorState extends MarketsState {
+  final String error;
+
+  const MarketsLoadMoreErrorState({required this.error});
+
+  @override
+  List<Object> get props => [error];
+}
+
+final class MarketsLoadMoreSuccessState extends MarketsState {
+  final MarketsResponseModel data;
+
+  const MarketsLoadMoreSuccessState({required this.data});
+
+  @override
+  List<Object> get props => [data];
+}

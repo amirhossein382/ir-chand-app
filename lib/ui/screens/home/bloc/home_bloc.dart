@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_application/data/models/markets_models.dart';
 import 'package:flutter_application/data/repositories/market_list_repository.dart';

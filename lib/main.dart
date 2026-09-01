@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
+import 'package:flutter_application/ui/screens/home/bloc/markets_bloc.dart';
 import 'package:flutter_application/ui/screens/home/home.dart';
 import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,7 +25,19 @@ class MyApp extends StatelessWidget {
             theme: _lightTheme(),
             darkTheme: _darkTheme(),
             themeMode: themeMode,
-            home: const HomeScreen(),
+            home: MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (context) =>
+                      HomeBloc()..add(const HomeStartedEvent()),
+                ),
+                BlocProvider(
+                  create: (context) =>
+                      MarketsBloc()..add(const MarketInitialEvent()),
+                ),
+              ],
+              child: const HomeScreen(),
+            ),
           );
         },
       ),

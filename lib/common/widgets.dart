@@ -2,6 +2,7 @@ import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/common/chart.dart';
+import 'package:flutter_application/common/utils.dart';
 import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -315,12 +316,14 @@ class FetchMoreIndicator extends StatelessWidget {
   final Widget child;
   final Future<void> Function() onAction;
   final ThemeData themeData;
+  final ValueNotifier<MarketsPagination?> paginationNotifier;
 
   const FetchMoreIndicator({
     super.key,
     required this.child,
     required this.onAction,
     required this.themeData,
+    required this.paginationNotifier,
   });
 
   @override
@@ -346,53 +349,65 @@ class FetchMoreIndicator extends StatelessWidget {
                 return Stack(
                   children: [
                     child,
-                    PositionedIndicatorContainer(
-                      controller: controller,
-                      displacement: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 16,
-                        ),
-                        transform: Matrix4.translationValues(0.0, dy, 0.0),
-                        decoration: BoxDecoration(
-                          color: themeData.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: switch (controller.state) {
-                          IndicatorState.idle => null,
-                          IndicatorState.dragging ||
-                          IndicatorState.canceling => const Column(
-                            children: [
-                              Icon(Icons.keyboard_arrow_up),
-                              Text("Pull to fetch more"),
-                            ],
+                    if (paginationNotifier.value != null &&
+                        paginationNotifier.value!.nextCursor != null)
+                      PositionedIndicatorContainer(
+                        controller: controller,
+                        displacement: 0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 16,
                           ),
-                          IndicatorState.armed ||
-                          IndicatorState.settling => const Column(
-                            children: [
-                              Icon(Icons.check),
-                              Text("Release to fetch more"),
-                            ],
+                          transform: Matrix4.translationValues(0.0, dy, 0.0),
+                          decoration: BoxDecoration(
+                            color: themeData.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(24),
                           ),
-                          IndicatorState.loading => Column(
-                            children: [
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 8.0),
-                                width: 16,
-                                height: 16,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
+                          child: switch (controller.state) {
+                            IndicatorState.idle => null,
+                            IndicatorState.dragging ||
+                            IndicatorState.canceling => const Column(
+                              spacing: 8,
+                              children: [
+                                Icon(Icons.keyboard_arrow_up),
+                                Text("Pull to fetch more"),
+                              ],
+                            ),
+                            IndicatorState.armed ||
+                            IndicatorState.settling => const Column(
+                              spacing: 8,
+                              children: [
+                                Icon(Icons.check),
+                                Text("Release to fetch more"),
+                              ],
+                            ),
+                            IndicatorState.loading => const Column(
+                              spacing: 8,
+                              children: [
+                                SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 ),
+                                Text("Fetching..."),
+                              ],
+                            ),
+                            IndicatorState.complete ||
+                            IndicatorState.finalizing => const IntrinsicWidth(
+                              child: Row(
+                                spacing: 8,
+                                children: [
+                                  Text("Fetched"),
+                                  Icon(CupertinoIcons.check_mark),
+                                ],
                               ),
-                              const Text("Fetching..."),
-                            ],
-                          ),
-                          IndicatorState.complete ||
-                          IndicatorState.finalizing => const Text("Fetched 🚀"),
-                        },
+                            ),
+                          },
+                        ),
                       ),
-                    ),
                   ],
                 );
               },

@@ -16,3 +16,13 @@ final class MarketsCategoryChangedEvent extends MarketsEvent {
 
   const MarketsCategoryChangedEvent({required this.category});
 }
+
+final class MarketsLoadMoreEvent extends MarketsEvent {
+  final Completer<void> completer;
+  final int nextCursor;
+
+  const MarketsLoadMoreEvent({
+    required this.nextCursor,
+    required this.completer,
+  });
+}
