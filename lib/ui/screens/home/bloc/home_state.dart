@@ -26,3 +26,5 @@ final class HomeSuccessState extends HomeState {
   @override
   List<Object> get props => [dollar];
 }
+
+final class HomeEmptyState extends HomeState {}

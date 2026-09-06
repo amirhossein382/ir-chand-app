@@ -7,5 +7,7 @@ abstract final class ApiEndpoints {
 
   static String marketDollar() {
     return '/markets/dollar';
+  }static String health() {
+    return '/';
   }
 }

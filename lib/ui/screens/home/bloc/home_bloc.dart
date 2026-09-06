@@ -13,10 +13,17 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         try {
           final MarketDollarResponseModel marketDollarResponseModel =
               await marketListRepository.getMarketDollar();
+          await marketListRepository.cacheDollar(marketDollarResponseModel);
           await Future.delayed(const Duration(seconds: 5));
           emit(HomeSuccessState(dollar: marketDollarResponseModel));
         } catch (e) {
-          emit(HomeErrorState(error: e.toString()));
+          final MarketDollarResponseModel? marketDollarResponseModel =
+              await marketListRepository.getCachedDollar();
+          if (marketDollarResponseModel == null) {
+            emit(HomeEmptyState());
+          } else {
+            emit(HomeSuccessState(dollar: marketDollarResponseModel));
+          }
         }
       }
     });

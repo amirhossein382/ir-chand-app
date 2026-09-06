@@ -81,4 +81,10 @@ class MarketDollarResponseModel {
       marketModel: MarketModel.fromJson(json),
     );
   }
+   Map<String, dynamic> toJson() {
+    return {
+      ...marketModel.toJson(),
+      'chart': chart.toJson(),
+    };
+  }
 }

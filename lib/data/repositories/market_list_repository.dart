@@ -14,6 +14,10 @@ abstract interface class IMarketListRepository {
   });
 
   Future<MarketDollarResponseModel> getMarketDollar();
+  Future<MarketsResponseModel?> getCachedMarkets();
+  Future<void> cacheMarkets(MarketsResponseModel markets);
+  Future<void> cacheDollar(MarketDollarResponseModel dollar);
+  Future<MarketDollarResponseModel?> getCachedDollar();
 }
 
 class MarketListRepository implements IMarketListRepository {
@@ -37,5 +41,25 @@ class MarketListRepository implements IMarketListRepository {
   @override
   Future<MarketDollarResponseModel> getMarketDollar() async {
     return await dataSource.getMarketDollar();
+  }
+
+  @override
+  Future<void> cacheDollar(MarketDollarResponseModel dollar) async {
+    return await dataSource.cacheDollar(dollar);
+  }
+
+  @override
+  Future<void> cacheMarkets(MarketsResponseModel markets) async {
+    return await dataSource.cacheMarkets(markets);
+  }
+
+  @override
+  Future<MarketDollarResponseModel?> getCachedDollar() async {
+    return await dataSource.getCachedDollar();
+  }
+
+  @override
+  Future<MarketsResponseModel?> getCachedMarkets() async {
+    return await dataSource.getCachedMarkets();
   }
 }

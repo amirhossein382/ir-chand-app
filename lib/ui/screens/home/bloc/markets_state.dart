@@ -25,6 +25,8 @@ final class MarketsErrorState extends MarketsState {
   List<Object> get props => [error];
 }
 
+final class MarketsEmptyState extends MarketsState {}
+
 final class MarketsCategoryChangedLoadingState extends MarketsState {}
 
 final class MarketsCategoryChangedErrorState extends MarketsState {
@@ -44,9 +46,6 @@ final class MarketsCategoryChangedSuccessState extends MarketsState {
   @override
   List<Object> get props => [data];
 }
-
-
-
 
 final class MarketsLoadMoreErrorState extends MarketsState {
   final String error;

@@ -19,9 +19,17 @@ class MarketsBloc extends Bloc<MarketsEvent, MarketsState> {
         try {
           final MarketsResponseModel marketsResponseModel =
               await marketListRepository.getMarkets();
+          await marketListRepository.cacheMarkets(marketsResponseModel);
           await Future.delayed(const Duration(seconds: 5));
           emit(MarketsSuccessState(data: marketsResponseModel));
         } catch (e) {
+          final MarketsResponseModel? cachedMarkets = await marketListRepository
+              .getCachedMarkets();
+          if (cachedMarkets == null) {
+            emit(MarketsEmptyState());
+          } else {
+            emit(MarketsSuccessState(data: cachedMarkets));
+          }
           emit(MarketsErrorState(error: e.toString()));
         }
       } else if (event is MarketsCategoryChangedEvent) {

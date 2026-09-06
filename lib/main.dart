@@ -1,7 +1,10 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application/data/network/dio_client.dart';
 import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
 import 'package:flutter_application/ui/screens/home/bloc/markets_bloc.dart';
 import 'package:flutter_application/ui/screens/home/home.dart';
+import 'package:flutter_application/ui/network.dart';
 import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,6 +30,12 @@ class MyApp extends StatelessWidget {
             themeMode: themeMode,
             home: MultiBlocProvider(
               providers: [
+                BlocProvider(
+                  create: (context) => NetworkCubit(
+                    connectivity: Connectivity(),
+                    dio: DioClient(),
+                  )..checkConnection(),
+                ),
                 BlocProvider(
                   create: (context) =>
                       HomeBloc()..add(const HomeStartedEvent()),
