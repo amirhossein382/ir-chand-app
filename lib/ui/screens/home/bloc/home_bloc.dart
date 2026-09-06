@@ -20,7 +20,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           final MarketDollarResponseModel? marketDollarResponseModel =
               await marketListRepository.getCachedDollar();
           if (marketDollarResponseModel == null) {
-            emit(HomeEmptyState());
+            emit(HomeErrorState(error: e.toString()));
           } else {
             emit(HomeSuccessState(dollar: marketDollarResponseModel));
           }

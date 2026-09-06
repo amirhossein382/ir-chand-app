@@ -1,4 +1,4 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
+// import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/data/network/dio_client.dart';
 import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
@@ -32,7 +32,6 @@ class MyApp extends StatelessWidget {
               providers: [
                 BlocProvider(
                   create: (context) => NetworkCubit(
-                    connectivity: Connectivity(),
                     dio: DioClient(),
                   )..checkConnection(),
                 ),

@@ -26,7 +26,7 @@ class MarketsBloc extends Bloc<MarketsEvent, MarketsState> {
           final MarketsResponseModel? cachedMarkets = await marketListRepository
               .getCachedMarkets();
           if (cachedMarkets == null) {
-            emit(MarketsEmptyState());
+            emit(MarketsErrorState(error: e.toString()));
           } else {
             emit(MarketsSuccessState(data: cachedMarkets));
           }
