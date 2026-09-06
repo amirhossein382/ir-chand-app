@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_application/data/models/markets_models.dart';
 import 'package:flutter_application/data/repositories/market_list_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,12 +18,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           await Future.delayed(const Duration(seconds: 5));
           emit(HomeSuccessState(dollar: marketDollarResponseModel));
         } catch (e) {
-          final MarketDollarResponseModel? marketDollarResponseModel =
-              await marketListRepository.getCachedDollar();
-          if (marketDollarResponseModel == null) {
+          try {
+            final MarketDollarResponseModel? marketDollarResponseModelCache =
+                await marketListRepository.getCachedDollar();
+            if (marketDollarResponseModelCache == null) {
+              emit(HomeEmptyState());
+            } else {
+              emit(HomeSuccessState(dollar: marketDollarResponseModelCache));
+            }
+          } catch (e) {
             emit(HomeErrorState(error: e.toString()));
-          } else {
-            emit(HomeSuccessState(dollar: marketDollarResponseModel));
           }
         }
       }

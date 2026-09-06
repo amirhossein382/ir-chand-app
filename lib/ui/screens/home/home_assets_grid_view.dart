@@ -40,6 +40,10 @@ class HomeAssetsGridView extends StatelessWidget {
           ),
         ),
         BlocBuilder<MarketsBloc, MarketsState>(
+          buildWhen: (previous, current) =>
+              current is! MarketsErrorState &&
+              current is! MarketsCategoryChangedErrorState &&
+              current is! MarketsLoadMoreErrorState,
           builder: (context, state) {
             if (state is MarketsInitialState ||
                 state is MarketsCategoryChangedLoadingState) {
@@ -69,6 +73,9 @@ class HomeAssetsGridView extends StatelessWidget {
                 hasNext: state.data.hasNext,
                 nextCursor: state.data.nextCursor,
               );
+            }
+            if (state is MarketsEmptyState) {
+              return Text("Empty State.");
             }
             return GridView.builder(
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
@@ -156,13 +163,6 @@ class HomeAssetsGridView extends StatelessWidget {
                       ),
                     ),
                   );
-                }
-                if (state is MarketsErrorState ||
-                    state is MarketsCategoryChangedErrorState) {
-                  return Text("category or initial Api error");
-                }
-                if (state is MarketsLoadMoreErrorState) {
-                  return Text("Load more Api error");
                 }
                 debugPrint(state.toString());
                 return Text("Unknown error");

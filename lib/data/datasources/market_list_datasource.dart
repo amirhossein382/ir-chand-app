@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_application/data/models/markets_models.dart';
 import 'package:flutter_application/data/network/api_endpoints.dart';
 import 'package:flutter_application/data/network/dio_client.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_flutter/adapters.dart';
 
 abstract interface class IMarketListDataSource {
   Future<MarketsResponseModel> getMarkets({

@@ -1,4 +1,5 @@
 // import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/data/network/dio_client.dart';
 import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
@@ -8,8 +9,11 @@ import 'package:flutter_application/ui/network.dart';
 import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive_flutter/adapters.dart';
 
-void main() {
+void main() async{
+  WidgetsFlutterBinding.ensureInitialized();
+   await Hive.initFlutter();
   runApp(const MyApp());
 }
 
@@ -32,7 +36,7 @@ class MyApp extends StatelessWidget {
               providers: [
                 BlocProvider(
                   create: (context) => NetworkCubit(
-                    dio: DioClient(),
+                    dio: DioClient(), connectivity: Connectivity(),
                   )..checkConnection(),
                 ),
                 BlocProvider(

@@ -11,6 +11,7 @@ import 'package:flutter_application/ui/screens/home/home_float_action.dart';
 import 'package:flutter_application/ui/screens/home/home_header.dart';
 import 'package:flutter_application/ui/network.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -121,6 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   HomeHeader(themeData: themeData, currentTime: currentTime),
                   const SizedBox(height: 32),
                   BlocBuilder<HomeBloc, HomeState>(
+                    buildWhen: (previous, current) =>
+                        current is! HomeErrorState,
                     builder: (context, state) {
                       if (state is HomeInitialState) {
                         return CurrencyCard.loading(
@@ -148,9 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           points: points,
                         );
                       }
-                      if (state is HomeErrorState) {
-                        debugPrint(state.error);
-                        return Text(state.error);
+                      if (state is HomeEmptyState) {
+                        return Text("Empty state..");
                       }
                       debugPrint(state.toString());
                       return const Text("unknown");
@@ -185,12 +187,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(18),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
-                        'No internet connection',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Row(
+                        crossAxisAlignment: .start,
+                        mainAxisAlignment: .center,
+                        spacing: 4,
+                        children: [
+                          const Text(
+                            'No internet connection',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          LoadingAnimationWidget.staggeredDotsWave(
+                            color: Colors.white,
+                            size: 25,
+                          ),
+                        ],
                       ),
                     ),
                   ),
