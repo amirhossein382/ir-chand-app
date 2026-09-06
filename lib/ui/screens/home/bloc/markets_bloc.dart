@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_application/data/enums.dart';
 import 'package:flutter_application/data/models/markets_models.dart';
 import 'package:flutter_application/data/repositories/market_list_repository.dart';
@@ -44,8 +43,6 @@ class MarketsBloc extends Bloc<MarketsEvent, MarketsState> {
           );
           emit(MarketsCategoryChangedSuccessState(data: markets));
         } catch (e) {
-          debugPrint(event.category.value);
-          debugPrint(e.toString());
           emit(MarketsCategoryChangedErrorState(error: e.toString()));
         }
       } else if (event is MarketsLoadMoreEvent) {

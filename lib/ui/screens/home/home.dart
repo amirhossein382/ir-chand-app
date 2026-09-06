@@ -97,81 +97,99 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
         ],
-        child: Stack(
-          children: [
-            FetchMoreIndicator(
-              onAction: () async {
-                final completer = Completer<void>();
-                if (paginationNotifier.value != null &&
-                    paginationNotifier.value!.nextCursor != null) {
-                  context.read<MarketsBloc>().add(
-                    MarketsLoadMoreEvent(
-                      nextCursor: paginationNotifier.value!.nextCursor!,
-                      completer: completer,
-                    ),
-                  );
-                  return completer.future;
-                }
-              },
-              themeData: themeData,
-              paginationNotifier: paginationNotifier,
-              child: ListView(
-                physics: const ClampingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
-                children: [
-                  HomeHeader(themeData: themeData, currentTime: currentTime),
-                  const SizedBox(height: 32),
-                  BlocBuilder<HomeBloc, HomeState>(
-                    buildWhen: (previous, current) =>
-                        current is! HomeErrorState,
-                    builder: (context, state) {
-                      if (state is HomeInitialState) {
-                        return CurrencyCard.loading(
-                          themeData: themeData,
-                          withChart: true,
+        child: BlocBuilder<NetworkCubit, NetworkState>(
+          builder: (context, state) {
+            final showOffline =
+                state.status == NetworkStatus.disconnected ||
+                state.status == NetworkStatus.serverUnavailable;
+            return Stack(
+              children: [
+                AnimatedPadding(
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeOutCubic,
+                  padding: EdgeInsets.only(top: showOffline ? 76 : 0),
+                  child: FetchMoreIndicator(
+                    onAction: () async {
+                      final completer = Completer<void>();
+                      if (paginationNotifier.value != null &&
+                          paginationNotifier.value!.nextCursor != null) {
+                        context.read<MarketsBloc>().add(
+                          MarketsLoadMoreEvent(
+                            nextCursor: paginationNotifier.value!.nextCursor!,
+                            completer: completer,
+                          ),
                         );
+                        return completer.future;
                       }
-                      if (state is HomeSuccessState) {
-                        final dollar = state.dollar;
-                        final high = dollar.chart.high;
-                        final low = dollar.chart.low;
-                        final points = dollar.chart.points
-                            .map((point) => ChartDataPoint(value: point.price))
-                            .toList();
-                        return CurrencyCard.datawWithChart(
-                          themeData: themeData,
-                          assetSymbol: dollar.marketModel.symbol,
-                          assetName: dollar.marketModel.name,
-                          assetFlag: dollar.marketModel.iconPath,
-                          assetPrice: dollar.marketModel.price.toString(),
-                          assetChangePercent: dollar.marketModel.changePercent
-                              .toString(),
-                          high: high.toString(),
-                          low: low.toString(),
-                          points: points,
-                        );
-                      }
-                      if (state is HomeEmptyState) {
-                        return Text("Empty state..");
-                      }
-                      debugPrint(state.toString());
-                      return const Text("unknown");
                     },
-                  ),
-                  const SizedBox(height: 32),
-                  HomeAssetsGridView(
                     themeData: themeData,
                     paginationNotifier: paginationNotifier,
+                    child: ListView(
+                      physics: const ClampingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        topPadding,
+                        24,
+                        bottomPadding,
+                      ),
+                      children: [
+                        HomeHeader(
+                          themeData: themeData,
+                          currentTime: currentTime,
+                        ),
+                        const SizedBox(height: 32),
+                        BlocBuilder<HomeBloc, HomeState>(
+                          buildWhen: (previous, current) =>
+                              current is! HomeErrorState,
+                          builder: (context, state) {
+                            if (state is HomeInitialState) {
+                              return CurrencyCard.loading(
+                                themeData: themeData,
+                                withChart: true,
+                              );
+                            }
+                            if (state is HomeSuccessState) {
+                              final dollar = state.dollar;
+                              final high = dollar.chart.high;
+                              final low = dollar.chart.low;
+                              final points = dollar.chart.points
+                                  .map(
+                                    (point) =>
+                                        ChartDataPoint(value: point.price),
+                                  )
+                                  .toList();
+                              return CurrencyCard.datawWithChart(
+                                themeData: themeData,
+                                assetSymbol: dollar.marketModel.symbol,
+                                assetName: dollar.marketModel.name,
+                                assetFlag: dollar.marketModel.iconPath,
+                                assetPrice: dollar.marketModel.price.toString(),
+                                assetChangePercent: dollar
+                                    .marketModel
+                                    .changePercent
+                                    .toString(),
+                                high: high.toString(),
+                                low: low.toString(),
+                                points: points,
+                              );
+                            }
+                            if (state is HomeEmptyState) {
+                              return Text("Empty state..");
+                            }
+                            debugPrint(state.toString());
+                            return const Text("unknown");
+                          },
+                        ),
+                        const SizedBox(height: 32),
+                        HomeAssetsGridView(
+                          themeData: themeData,
+                          paginationNotifier: paginationNotifier,
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
-            BlocBuilder<NetworkCubit, NetworkState>(
-              builder: (context, state) {
-                final showOffline =
-                    state.status == NetworkStatus.disconnected ||
-                    state.status == NetworkStatus.serverUnavailable;
-                return AnimatedPositioned(
+                ),
+                AnimatedPositioned(
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeOutCubic,
                   // offset: Offset(1,showOffline ? 0 : - 8),
@@ -207,60 +225,60 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: topPadding + 20,
-              child: IgnorePointer(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentGeometry.topCenter,
-                      end: AlignmentGeometry.bottomCenter,
-                      colors: [
-                        themeData.colorScheme.surface, // Colors.white,
-                        themeData.colorScheme.surface.withValues(
-                          alpha: .7,
-                        ), // Colors.white.withValues(alpha: .9),
-                        themeData.colorScheme.surface.withValues(
-                          alpha: .0,
-                        ), // Colors.white.withValues(alpha: 0),
-                      ],
+                ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: topPadding + 20,
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentGeometry.topCenter,
+                          end: AlignmentGeometry.bottomCenter,
+                          colors: [
+                            themeData.colorScheme.surface, // Colors.white,
+                            themeData.colorScheme.surface.withValues(
+                              alpha: .7,
+                            ), // Colors.white.withValues(alpha: .9),
+                            themeData.colorScheme.surface.withValues(
+                              alpha: .0,
+                            ), // Colors.white.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: bottomPadding + 20,
-              child: IgnorePointer(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentGeometry.bottomCenter,
-                      end: AlignmentGeometry.topCenter,
-                      colors: [
-                        themeData.colorScheme.surface, // Colors.white,
-                        themeData.colorScheme.surface.withValues(
-                          alpha: .7,
-                        ), // Colors.white.withValues(alpha: .9),
-                        themeData.colorScheme.surface.withValues(
-                          alpha: .0,
-                        ), // Colors.white.withValues(alpha: 0),
-                      ],
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  height: bottomPadding + 20,
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentGeometry.bottomCenter,
+                          end: AlignmentGeometry.topCenter,
+                          colors: [
+                            themeData.colorScheme.surface, // Colors.white,
+                            themeData.colorScheme.surface.withValues(
+                              alpha: .7,
+                            ), // Colors.white.withValues(alpha: .9),
+                            themeData.colorScheme.surface.withValues(
+                              alpha: .0,
+                            ), // Colors.white.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
