@@ -9,20 +9,36 @@ import 'package:flutter_application/ui/screens/home/bloc/markets_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeAssetsGridView extends StatelessWidget {
-  const HomeAssetsGridView({
+  const HomeAssetsGridView.withData({
     super.key,
     required this.themeData,
     required this.paginationNotifier,
-  });
+    required this.initialItems,
+    required this.hasNext,
+    required this.nextCursor,
+  }) : isLoading = false;
+
+  const HomeAssetsGridView.loading({
+    super.key,
+    required this.themeData,
+    required this.paginationNotifier,
+  }) : isLoading = true,
+       hasNext = false,
+       nextCursor = null,
+       initialItems = const [];
 
   final ValueNotifier<MarketsPagination?> paginationNotifier;
   final ThemeData themeData;
+  final bool isLoading;
+  final List initialItems;
+  final bool hasNext;
+  final int? nextCursor;
 
   @override
   Widget build(BuildContext context) {
     final categories = MarketCategory.values;
     int itemCount = 4;
-    List items = [];
+    List items = initialItems;
     return Column(
       children: [
         DefaultTabController(
@@ -41,21 +57,21 @@ class HomeAssetsGridView extends StatelessWidget {
         ),
         BlocBuilder<MarketsBloc, MarketsState>(
           buildWhen: (previous, current) =>
-              current is! MarketsErrorState &&
               current is! MarketsCategoryChangedErrorState &&
               current is! MarketsLoadMoreErrorState,
           builder: (context, state) {
-            if (state is MarketsInitialState ||
-                state is MarketsCategoryChangedLoadingState) {
+            if (
+            // state is MarketsInitialState ||
+            state is MarketsCategoryChangedLoadingState) {
               items = [];
               itemCount = 4;
             }
-            if (state is MarketsSuccessState) {
-              itemCount = state.data.items.length;
-              items = state.data.items;
+            if (state is MarketsIdleState) {
+              itemCount = itemCount;
+              items = items;
               paginationNotifier.value = MarketsPagination(
-                hasNext: state.data.hasNext,
-                nextCursor: state.data.nextCursor,
+                hasNext: hasNext,
+                nextCursor: nextCursor,
               );
             }
             if (state is MarketsCategoryChangedSuccessState) {
@@ -74,9 +90,7 @@ class HomeAssetsGridView extends StatelessWidget {
                 nextCursor: state.data.nextCursor,
               );
             }
-            if (state is MarketsEmptyState) {
-              return Text("Empty State.");
-            }
+
             return GridView.builder(
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -89,12 +103,11 @@ class HomeAssetsGridView extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: itemCount,
               itemBuilder: (BuildContext context, int index) {
-                if (state is MarketsInitialState ||
-                    state is MarketsCategoryChangedLoadingState) {
+                if (state is MarketsCategoryChangedLoadingState || isLoading) {
                   return CurrencyCard.loading(themeData: themeData);
                 }
-                if (state is MarketsSuccessState ||
-                    state is MarketsCategoryChangedSuccessState ||
+                if (state is MarketsCategoryChangedSuccessState ||
+                    state is MarketsIdleState ||
                     state is MarketsLoadMoreSuccessState) {
                   return InkWell(
                     borderRadius: BorderRadius.circular(24),

@@ -12,6 +12,7 @@ import 'package:flutter_application/ui/screens/home/home_header.dart';
 import 'package:flutter_application/ui/network.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -73,8 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           BlocListener<MarketsBloc, MarketsState>(
             listener: (context, state) async {
-              if (state is MarketsErrorState ||
-                  state is MarketsCategoryChangedErrorState ||
+              if (state is MarketsCategoryChangedErrorState ||
                   state is MarketsLoadMoreErrorState) {
                 return showDialog<void>(
                   context: context,
@@ -143,9 +143,20 @@ class _HomeScreenState extends State<HomeScreen> {
                               current is! HomeErrorState,
                           builder: (context, state) {
                             if (state is HomeInitialState) {
-                              return CurrencyCard.loading(
-                                themeData: themeData,
-                                withChart: true,
+                              return Skeletonizer(
+                                child: Column(
+                                  children: [
+                                    CurrencyCard.loading(
+                                      themeData: themeData,
+                                      withChart: true,
+                                    ),
+                                    const SizedBox(height: 32),
+                                    HomeAssetsGridView.loading(
+                                      themeData: themeData,
+                                      paginationNotifier: paginationNotifier,
+                                    ),
+                                  ],
+                                ),
                               );
                             }
                             if (state is HomeSuccessState) {
@@ -158,19 +169,33 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ChartDataPoint(value: point.price),
                                   )
                                   .toList();
-                              return CurrencyCard.datawWithChart(
-                                themeData: themeData,
-                                assetSymbol: dollar.marketModel.symbol,
-                                assetName: dollar.marketModel.name,
-                                assetFlag: dollar.marketModel.iconPath,
-                                assetPrice: dollar.marketModel.price.toString(),
-                                assetChangePercent: dollar
-                                    .marketModel
-                                    .changePercent
-                                    .toString(),
-                                high: high.toString(),
-                                low: low.toString(),
-                                points: points,
+                              final markets = state.markets;
+                              return Column(
+                                children: [
+                                  CurrencyCard.datawWithChart(
+                                    themeData: themeData,
+                                    assetSymbol: dollar.marketModel.symbol,
+                                    assetName: dollar.marketModel.name,
+                                    assetFlag: dollar.marketModel.iconPath,
+                                    assetPrice: dollar.marketModel.price
+                                        .toString(),
+                                    assetChangePercent: dollar
+                                        .marketModel
+                                        .changePercent
+                                        .toString(),
+                                    high: high.toString(),
+                                    low: low.toString(),
+                                    points: points,
+                                  ),
+                                  const SizedBox(height: 32),
+                                  HomeAssetsGridView.withData(
+                                    hasNext: markets.hasNext,
+                                    nextCursor: markets.nextCursor,
+                                    initialItems: markets.items,
+                                    themeData: themeData,
+                                    paginationNotifier: paginationNotifier,
+                                  ),
+                                ],
                               );
                             }
                             if (state is HomeEmptyState) {
@@ -179,11 +204,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             debugPrint(state.toString());
                             return const Text("unknown");
                           },
-                        ),
-                        const SizedBox(height: 32),
-                        HomeAssetsGridView(
-                          themeData: themeData,
-                          paginationNotifier: paginationNotifier,
                         ),
                       ],
                     ),

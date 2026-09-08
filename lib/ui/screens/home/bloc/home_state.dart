@@ -20,8 +20,9 @@ final class HomeErrorState extends HomeState {
 
 final class HomeSuccessState extends HomeState {
   final MarketDollarResponseModel dollar;
+  final MarketsResponseModel markets;
 
-  const HomeSuccessState({required this.dollar});
+  const HomeSuccessState({required this.dollar, required this.markets});
 
   @override
   List<Object> get props => [dollar];

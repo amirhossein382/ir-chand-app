@@ -12,29 +12,9 @@ part 'markets_state.dart';
 String category = "all";
 
 class MarketsBloc extends Bloc<MarketsEvent, MarketsState> {
-  MarketsBloc() : super(MarketsInitialState()) {
+  MarketsBloc() : super(MarketsIdleState()) {
     on<MarketsEvent>((event, emit) async {
-      if (event is MarketInitialEvent) {
-        try {
-          final MarketsResponseModel marketsResponseModel =
-              await marketListRepository.getMarkets();
-          await marketListRepository.cacheMarkets(marketsResponseModel);
-          await Future.delayed(const Duration(seconds: 5));
-          emit(MarketsSuccessState(data: marketsResponseModel));
-        } catch (e) {
-          try {
-            final MarketsResponseModel? cachedMarkets =
-                await marketListRepository.getCachedMarkets();
-            if (cachedMarkets == null) {
-              emit(MarketsEmptyState());
-            } else {
-              emit(MarketsSuccessState(data: cachedMarkets));
-            }
-          } catch (e) {
-            emit(MarketsErrorState(error: e.toString()));
-          }
-        }
-      } else if (event is MarketsCategoryChangedEvent) {
+      if (event is MarketsCategoryChangedEvent) {
         emit(MarketsCategoryChangedLoadingState());
         try {
           category = event.category.value.toLowerCase();

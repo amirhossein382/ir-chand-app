@@ -7,25 +7,9 @@ sealed class MarketsState extends Equatable {
   List<Object> get props => [];
 }
 
-final class MarketsInitialState extends MarketsState {}
-
-final class MarketsSuccessState extends MarketsState {
-  final MarketsResponseModel data;
-
-  const MarketsSuccessState({required this.data});
-  @override
-  List<Object> get props => [data];
+class MarketsIdleState extends MarketsState {
+  const MarketsIdleState();
 }
-
-final class MarketsErrorState extends MarketsState {
-  final String error;
-
-  const MarketsErrorState({required this.error});
-  @override
-  List<Object> get props => [error];
-}
-
-final class MarketsEmptyState extends MarketsState {}
 
 final class MarketsCategoryChangedLoadingState extends MarketsState {}
 

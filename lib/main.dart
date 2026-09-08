@@ -11,9 +11,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/adapters.dart';
 
-void main() async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-   await Hive.initFlutter();
+  await Hive.initFlutter();
   runApp(const MyApp());
 }
 
@@ -36,17 +36,15 @@ class MyApp extends StatelessWidget {
               providers: [
                 BlocProvider(
                   create: (context) => NetworkCubit(
-                    dio: DioClient(), connectivity: Connectivity(),
+                    dio: DioClient(),
+                    connectivity: Connectivity(),
                   )..checkConnection(),
                 ),
                 BlocProvider(
                   create: (context) =>
                       HomeBloc()..add(const HomeStartedEvent()),
                 ),
-                BlocProvider(
-                  create: (context) =>
-                      MarketsBloc()..add(const MarketInitialEvent()),
-                ),
+                BlocProvider(create: (context) => MarketsBloc()),
               ],
               child: const HomeScreen(),
             ),
