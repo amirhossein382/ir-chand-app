@@ -76,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
             listener: (context, state) async {
               if (state is MarketsCategoryChangedErrorState ||
                   state is MarketsLoadMoreErrorState) {
+                paginationNotifier.value = null;
                 return showDialog<void>(
                   context: context,
                   builder: ((context) {
@@ -199,7 +200,31 @@ class _HomeScreenState extends State<HomeScreen> {
                               );
                             }
                             if (state is HomeEmptyState) {
-                              return Text("Empty state..");
+                              return Column(
+                                crossAxisAlignment: .center,
+                                mainAxisAlignment: .center,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: 70,
+                                      bottom: 8,
+                                    ),
+                                    child: Image.asset(
+                                      width: 300,
+                                      "assets/images/empty_state_1.png",
+                                    ),
+                                  ),
+                                  Text(
+                                    "No Data Yet",
+                                    style: themeData.textTheme.displaySmall,
+                                  ),
+                                  Text(
+                                    "Currency, crypto and gold prices will apppear here\nonce the market data is available.",
+                                    style: themeData.textTheme.bodyMedium,
+                                    textAlign: .center,
+                                  ),
+                                ],
+                              );
                             }
                             debugPrint(state.toString());
                             return const Text("unknown");
