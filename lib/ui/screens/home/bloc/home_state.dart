@@ -29,3 +29,12 @@ final class HomeSuccessState extends HomeState {
 }
 
 final class HomeEmptyState extends HomeState {}
+
+final class HomeDollarWebSocketUpdateState extends HomeState {
+  final DollarUpdateModel data;
+
+  const HomeDollarWebSocketUpdateState({required this.data});
+
+  @override
+  List<Object> get props => [data];
+}

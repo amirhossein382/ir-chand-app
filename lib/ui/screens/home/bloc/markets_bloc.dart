@@ -12,7 +12,7 @@ part 'markets_state.dart';
 String category = "all";
 
 class MarketsBloc extends Bloc<MarketsEvent, MarketsState> {
-  MarketsBloc() : super(MarketsIdleState()) {
+  MarketsBloc() : super(const MarketsIdleState()) {
     on<MarketsEvent>((event, emit) async {
       if (event is MarketsCategoryChangedEvent) {
         emit(MarketsCategoryChangedLoadingState());

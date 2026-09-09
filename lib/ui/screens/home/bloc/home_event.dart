@@ -10,3 +10,12 @@ sealed class HomeEvent extends Equatable {
 final class HomeStartedEvent extends HomeEvent {
   const HomeStartedEvent();
 }
+
+final class HomeDollarWebSocketUpdateEvent extends HomeEvent {
+  const HomeDollarWebSocketUpdateEvent({required this.data});
+
+  final DollarUpdateModel data;
+  @override
+  List<Object> get props => [data];
+}
+
