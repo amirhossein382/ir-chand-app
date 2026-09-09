@@ -103,6 +103,10 @@ class _HomeScreenState extends State<HomeScreen> {
             final showOffline =
                 state.status == NetworkStatus.disconnected ||
                 state.status == NetworkStatus.serverUnavailable;
+
+            if (state.status == NetworkStatus.connected) {
+              context.read<HomeBloc>().add(const HomeStartedEvent());
+            }
             return Stack(
               children: [
                 AnimatedPadding(

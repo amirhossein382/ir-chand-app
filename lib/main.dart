@@ -14,10 +14,7 @@ import 'package:hive_flutter/adapters.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
-  var box = await Hive.openBox('markets_cache');
-
-  await box.deleteFromDisk();
-  debugPrint('boxes: ${Hive.isBoxOpen('markets_cache')}');
+  
   runApp(const MyApp());
 }
 
