@@ -31,10 +31,10 @@ final class HomeSuccessState extends HomeState {
 final class HomeEmptyState extends HomeState {}
 
 final class HomeDollarWebSocketUpdateState extends HomeState {
-  final DollarUpdateModel data;
+  final MarketDollarResponseModel dollar;
 
-  const HomeDollarWebSocketUpdateState({required this.data});
+  const HomeDollarWebSocketUpdateState({required this.dollar});
 
   @override
-  List<Object> get props => [data];
+  List<Object> get props => [dollar];
 }

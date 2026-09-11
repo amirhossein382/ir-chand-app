@@ -57,7 +57,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           final currentState = state as HomeSuccessState;
           final currentDollar = currentState.dollar;
 
-          final updatedDollar = MarketDollarResponseModel(
+          final updatedDollar =
+           MarketDollarResponseModel(
             marketModel: MarketModel(
               symbol: currentDollar.marketModel.symbol,
               name: currentDollar.marketModel.name,
@@ -68,12 +69,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             chart: event.data.chart,
           );
 
-          emit(
-            HomeSuccessState(
-              dollar: updatedDollar,
-              markets: currentState.markets,
-            ),
-          );
+          emit(HomeDollarWebSocketUpdateState(dollar: updatedDollar));
         }
       }
     });

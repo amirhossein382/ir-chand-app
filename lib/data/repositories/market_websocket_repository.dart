@@ -5,7 +5,7 @@ import 'package:flutter_application/data/network/api_config.dart';
 final MarketsWebSocketRepository marketsWebSocketRepository =
     MarketsWebSocketRepository(
       webSocketDataSource: MarketsWebSocketDataSource(
-        baseUrl: ApiConfig.baseUrl,
+        baseUrl: ApiConfig.webSocketBaseUrl,
       ),
     );
 

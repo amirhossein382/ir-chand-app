@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/utils.dart';
 import 'package:flutter_application/common/widgets.dart';
+import 'package:flutter_application/data/models/markets_models.dart';
 import 'package:flutter_application/ui/screens/home/bloc/home_bloc.dart';
 import 'package:flutter_application/ui/screens/home/bloc/markets_bloc.dart';
 import 'package:flutter_application/ui/screens/home/home_assets_grid_view.dart';
@@ -143,41 +144,42 @@ class _HomeScreenState extends State<HomeScreen> {
                           currentTime: currentTime,
                         ),
                         const SizedBox(height: 32),
-                        BlocBuilder<HomeBloc, HomeState>(
-                          buildWhen: (previous, current) =>
-                              current is! HomeErrorState,
-                          builder: (context, state) {
-                            if (state is HomeInitialState) {
-                              return Skeletonizer(
-                                child: Column(
-                                  children: [
-                                    CurrencyCard.loading(
-                                      themeData: themeData,
-                                      withChart: true,
-                                    ),
-                                    const SizedBox(height: 32),
-                                    HomeAssetsGridView.loading(
-                                      themeData: themeData,
-                                      paginationNotifier: paginationNotifier,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                            if (state is HomeSuccessState) {
-                              final dollar = state.dollar;
-                              final high = dollar.chart.high;
-                              final low = dollar.chart.low;
-                              final points = dollar.chart.points
-                                  .map(
-                                    (point) =>
-                                        ChartDataPoint(value: point.price),
-                                  )
-                                  .toList();
-                              final markets = state.markets;
-                              return Column(
-                                children: [
-                                  CurrencyCard.datawWithChart(
+
+                        Column(
+                          spacing: 32,
+                          children: [
+                            BlocBuilder<HomeBloc, HomeState>(
+                              buildWhen: (previous, current) {
+                                return current is HomeInitialState ||
+                                    current is HomeSuccessState ||
+                                    current is HomeDollarWebSocketUpdateState ||
+                                    current is HomeEmptyState;
+                              },
+                              builder: (context, state) {
+                                if (state is HomeInitialState) {
+                                  return CurrencyCard.loading(
+                                    themeData: themeData,
+                                    withChart: true,
+                                  );
+                                }
+                                if (state is HomeSuccessState ||
+                                    state is HomeDollarWebSocketUpdateState) {
+                                  late MarketDollarResponseModel dollar;
+                                  if (state is HomeSuccessState) {
+                                    dollar = state.dollar;
+                                  } else if (state
+                                      is HomeDollarWebSocketUpdateState) {
+                                    dollar = state.dollar;
+                                  }
+                                  final high = dollar.chart.high;
+                                  final low = dollar.chart.low;
+                                  final points = dollar.chart.points
+                                      .map(
+                                        (point) =>
+                                            ChartDataPoint(value: point.price),
+                                      )
+                                      .toList();
+                                  return CurrencyCard.datawWithChart(
                                     themeData: themeData,
                                     assetSymbol: dollar.marketModel.symbol,
                                     assetName: dollar.marketModel.name,
@@ -191,49 +193,171 @@ class _HomeScreenState extends State<HomeScreen> {
                                     high: high.toString(),
                                     low: low.toString(),
                                     points: points,
-                                  ),
-                                  const SizedBox(height: 32),
-                                  HomeAssetsGridView.withData(
-                                    hasNext: markets.hasNext,
-                                    nextCursor: markets.nextCursor,
-                                    initialItems: markets.items,
+                                  );
+                                }
+                                if (state is HomeEmptyState){
+                                  return const SizedBox();
+                                }
+                                debugPrint(
+                                  "Unknown bloc state ${state.toString()}.",
+                                );
+                                return Text(
+                                  "Unknown bloc state ${state.toString()}.",
+                                );
+                              },
+                            ),
+                            BlocBuilder<HomeBloc, HomeState>(
+                              buildWhen: (previous, current) {
+                                return current is HomeInitialState ||
+                                    current is HomeSuccessState ||
+                                    current is HomeEmptyState;
+                              },
+                              builder: (context, state) {
+                                if (state is HomeInitialState) {
+                                  return HomeAssetsGridView.loading(
                                     themeData: themeData,
                                     paginationNotifier: paginationNotifier,
-                                  ),
-                                ],
-                              );
-                            }
-                            if (state is HomeEmptyState) {
-                              return Column(
-                                crossAxisAlignment: .center,
-                                mainAxisAlignment: .center,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: 70,
-                                      bottom: 8,
-                                    ),
-                                    child: Image.asset(
-                                      width: 300,
-                                      "assets/images/empty_state_1.png",
-                                    ),
-                                  ),
-                                  Text(
-                                    "No Data Yet",
-                                    style: themeData.textTheme.displaySmall,
-                                  ),
-                                  Text(
-                                    "Currency, crypto and gold prices will apppear here\nonce the market data is available.",
-                                    style: themeData.textTheme.bodyMedium,
-                                    textAlign: .center,
-                                  ),
-                                ],
-                              );
-                            }
-                            debugPrint(state.toString());
-                            return const Text("unknown");
-                          },
+                                  );
+                                }
+                                if (state is HomeSuccessState) {
+                                  final markets = state.markets;
+                                  return HomeAssetsGridView.withData(
+                                    themeData: themeData,
+                                    paginationNotifier: paginationNotifier,
+                                    initialItems: markets.items,
+                                    hasNext: markets.hasNext,
+                                    nextCursor: markets.nextCursor,
+                                  );
+                                }
+                                if (state is HomeEmptyState) {
+                                  return Column(
+                                    crossAxisAlignment: .center,
+                                    mainAxisAlignment: .center,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 70,
+                                          bottom: 8,
+                                        ),
+                                        child: Image.asset(
+                                          width: 300,
+                                          "assets/images/empty_state_1.png",
+                                        ),
+                                      ),
+                                      Text(
+                                        "No Data Yet",
+                                        style: themeData.textTheme.displaySmall,
+                                      ),
+                                      Text(
+                                        "Currency, crypto and gold prices will apppear here\nonce the market data is available.",
+                                        style: themeData.textTheme.bodyMedium,
+                                        textAlign: .center,
+                                      ),
+                                    ],
+                                  );
+                                }
+                                debugPrint(
+                                  "Unknown bloc state ${state.toString()}.",
+                                );
+                                return Text(
+                                  "Unknown bloc state ${state.toString()}.",
+                                );
+                                // HomeAssetsGridView
+                              },
+                            ),
+                          ],
                         ),
+                        // BlocBuilder<HomeBloc, HomeState>(
+                        //   buildWhen: (previous, current) =>
+                        //       current is! HomeErrorState,
+                        //   builder: (context, state) {
+                        //     if (state is HomeInitialState) {
+                        //       return Skeletonizer(
+                        //         child: Column(
+                        //           children: [
+                        //             CurrencyCard.loading(
+                        //               themeData: themeData,
+                        //               withChart: true,
+                        //             ),
+                        //             const SizedBox(height: 32),
+                        //             HomeAssetsGridView.loading(
+                        //               themeData: themeData,
+                        //               paginationNotifier: paginationNotifier,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       );
+                        //     }
+                        //     if (state is HomeSuccessState) {
+                        //       final dollar = state.dollar;
+                        //       final high = dollar.chart.high;
+                        //       final low = dollar.chart.low;
+                        //       final points = dollar.chart.points
+                        //           .map(
+                        //             (point) =>
+                        //                 ChartDataPoint(value: point.price),
+                        //           )
+                        //           .toList();
+                        //       final markets = state.markets;
+                        //       return Column(
+                        //         children: [
+                        //           CurrencyCard.datawWithChart(
+                        //             themeData: themeData,
+                        //             assetSymbol: dollar.marketModel.symbol,
+                        //             assetName: dollar.marketModel.name,
+                        //             assetFlag: dollar.marketModel.iconPath,
+                        //             assetPrice: dollar.marketModel.price
+                        //                 .toString(),
+                        //             assetChangePercent: dollar
+                        //                 .marketModel
+                        //                 .changePercent
+                        //                 .toString(),
+                        //             high: high.toString(),
+                        //             low: low.toString(),
+                        //             points: points,
+                        //           ),
+                        //           const SizedBox(height: 32),
+                        //           HomeAssetsGridView.withData(
+                        //             hasNext: markets.hasNext,
+                        //             nextCursor: markets.nextCursor,
+                        //             initialItems: markets.items,
+                        //             themeData: themeData,
+                        //             paginationNotifier: paginationNotifier,
+                        //           ),
+                        //         ],
+                        //       );
+                        //     }
+                        // if (state is HomeEmptyState) {
+                        //   return Column(
+                        //     crossAxisAlignment: .center,
+                        //     mainAxisAlignment: .center,
+                        //     children: [
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(
+                        //           top: 70,
+                        //           bottom: 8,
+                        //         ),
+                        //         child: Image.asset(
+                        //           width: 300,
+                        //           "assets/images/empty_state_1.png",
+                        //         ),
+                        //       ),
+                        //       Text(
+                        //         "No Data Yet",
+                        //         style: themeData.textTheme.displaySmall,
+                        //       ),
+                        //       Text(
+                        //         "Currency, crypto and gold prices will apppear here\nonce the market data is available.",
+                        //         style: themeData.textTheme.bodyMedium,
+                        //         textAlign: .center,
+                        //       ),
+                        //     ],
+                        //   );
+                        // }
+                        //     debugPrint(state.toString());
+                        //     return const Text("unknown");
+                        //   },
+                        // ),
                       ],
                     ),
                   ),
