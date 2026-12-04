@@ -1,12 +1,12 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_application/common/utils.dart';
 import 'package:flutter_application/data/enums.dart';
 import 'package:flutter_application/ui/screens/detail/detail_dialog.dart';
 import 'package:flutter_application/common/widgets.dart';
 import 'package:flutter_application/ui/screens/home/bloc/markets_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeAssetsGridView extends StatelessWidget {
   const HomeAssetsGridView.withData({

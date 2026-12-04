@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
 
 class ChartDataPoint {
   final int value;

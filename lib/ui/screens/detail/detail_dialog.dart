@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/widgets.dart';
 import 'package:flutter_application/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class DetailDialog extends StatelessWidget {
@@ -170,7 +170,7 @@ class AssetDetail extends StatelessWidget {
                 height: 165,
                 themeMode: context.read<ThemeCubit>().state,
               ),
-              child: Chart(
+              child: const Chart(
                 chartHeight: 165,
                 chartPonits: [
                   ChartDataPoint(value: 16),

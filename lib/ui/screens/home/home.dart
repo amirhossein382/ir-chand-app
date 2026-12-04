@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_application/common/chart.dart';
 import 'package:flutter_application/common/utils.dart';
 import 'package:flutter_application/common/widgets.dart';
@@ -13,7 +12,7 @@ import 'package:flutter_application/ui/screens/home/home_header.dart';
 import 'package:flutter_application/ui/network.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
